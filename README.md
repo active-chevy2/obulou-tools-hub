@@ -1,4 +1,4 @@
-# Obulou Apps
+# Obulou Tools Hub
 
 [![Deploy with OpenShip](https://openship.io/deploy.svg)](https://openship.io/deploy?repo=b3duZXIvcmVwbw)
 
