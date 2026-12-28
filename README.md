@@ -8,7 +8,7 @@
 
 One installable web app (PWA) that merges many privacy-first utilities behind an app launcher. Built with React and Material UI, with a small FastAPI backend used by only one tool.
 
-Live domain: https://apps.obulou.com
+Live domain: https://tools.obulou.one
 
 | Tool | Route | Needs backend? |
 | --- | --- | --- |
