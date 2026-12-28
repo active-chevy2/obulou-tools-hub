@@ -6,7 +6,7 @@
 
 > This content has been generated with the assistance of AI. We kindly ask that anyone who feels uncomfortable with AI or its users to please refrain from engaging. Thank you for your understanding.
 
-One installable web app (PWA) that merges five privacy-first utilities behind an app launcher. Built with React + Material UI, with a small FastAPI backend used by one tool only.
+One installable web app (PWA) that merges many privacy-first utilities behind an app launcher. Built with React and Material UI, with a small FastAPI backend used by only one tool.
 
 Live domain: https://apps.obulou.com
 
