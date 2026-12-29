@@ -13,7 +13,7 @@ function setMeta(attr, key, content) {
 
 export function Seo({ title, description = SITE_DESCRIPTION, path = "/" }) {
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} - Privacy-first utilities`;
+    const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
     const url = `${SITE_URL}${path === "/" ? "/" : path}`;
     const image = `${SITE_URL}/og-image.png`;
     document.title = fullTitle;
