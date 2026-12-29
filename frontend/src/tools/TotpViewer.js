@@ -1,21 +1,33 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Box, Button, Card, CardContent, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle,
-  FormControl, IconButton, InputAdornment, InputLabel, MenuItem, Select, Snackbar, Stack, TextField, Tooltip, Typography,
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  FormControl,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  Snackbar,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
 } from "@mui/material";
-import SearchRounded from "@mui/icons-material/SearchRounded";
-import DeleteSweepRounded from "@mui/icons-material/DeleteSweepRounded";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
-import ScienceRounded from "@mui/icons-material/ScienceRounded";
-import LockRounded from "@mui/icons-material/LockRounded";
 import { ToolLayout } from "../components/ToolLayout";
 import { Dropzone } from "../components/Dropzone";
+import { InfoTooltip } from "../components/InfoTooltip";
 import { copyText } from "../lib/clipboard";
 import { generateTOTP, clearKeyCache } from "../lib/totp";
 import { parseExportFile } from "../lib/totpParser";
 import { FONT_MONO } from "../theme";
-
-const ACCENT = "#34d399";
 
 const DEMO_VAULT = JSON.stringify({
   encrypted: false,
@@ -31,44 +43,115 @@ const formatCode = (code) => {
   return `${code.slice(0, half)} ${code.slice(half)}`;
 };
 
-function CodeCard({ account, state, onCopy, index }) {
+function CodeRow({ account, state, onCopy, index }) {
   const remaining = state ? state.remaining : account.period;
   const pct = (remaining / account.period) * 100;
   const expiring = remaining <= 5;
+  const sub = account.account || account.issuer;
+
   return (
-    <Card data-testid={`totp-code-card-${index}`} sx={{ borderColor: expiring ? "warning.main" : "divider", transition: "border-color .2s ease" }}>
-      <CardContent sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700 }}>{account.name}</Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>{account.account || account.issuer || "\u00a0"}</Typography>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-            <Box
-              component="button"
-              type="button"
-              onClick={() => onCopy(state && state.code)}
-              title="Click to copy code"
-              data-testid={`totp-code-value-${index}`}
-              sx={{ all: "unset", cursor: "pointer", fontFamily: FONT_MONO, fontWeight: 700, fontSize: { xs: "1.6rem", sm: "1.9rem" }, letterSpacing: "0.08em", color: expiring ? "warning.main" : ACCENT, "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 } }}
+    <Box
+      data-testid={`totp-code-card-${index}`}
+      sx={{
+        py: 2.25,
+        borderBottom: 1,
+        borderColor: "divider",
+        display: "flex",
+        alignItems: "center",
+        gap: 2,
+      }}
+    >
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography variant="subtitle1" noWrap>
+          {account.name}
+        </Typography>
+        {sub && (
+          <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "block" }}>
+            {sub}
+          </Typography>
+        )}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 0.75 }}>
+          <Box
+            component="button"
+            type="button"
+            onClick={() => onCopy(state?.code)}
+            title="Copy code"
+            data-testid={`totp-code-value-${index}`}
+            sx={{
+              all: "unset",
+              cursor: "pointer",
+              fontFamily: FONT_MONO,
+              fontWeight: 600,
+              fontVariantNumeric: "tabular-nums",
+              fontSize: { xs: "1.5rem", sm: "1.75rem" },
+              letterSpacing: "0.06em",
+              lineHeight: 1.2,
+              color: expiring ? "warning.main" : "text.primary",
+              "&:focus-visible": {
+                outline: "2px solid",
+                outlineColor: "primary.main",
+                outlineOffset: 2,
+                borderRadius: 0.5,
+              },
+            }}
+          >
+            {state ? (state.error ? "Error" : formatCode(state.code)) : "--- ---"}
+          </Box>
+          <Tooltip title="Copy code" arrow>
+            <IconButton
+              size="small"
+              onClick={() => onCopy(state?.code)}
+              data-testid={`totp-copy-button-${index}`}
+              aria-label="Copy code"
+              sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
             >
-              {state ? (state.error ? "Error" : formatCode(state.code)) : "--- ---"}
-            </Box>
-            <Tooltip title="Copy code">
-              <IconButton size="small" onClick={() => onCopy(state && state.code)} data-testid={`totp-copy-button-${index}`} aria-label="Copy code">
-                <ContentCopyRounded fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </Box>
-          {state && state.error && <Typography variant="caption" color="error">{state.error}</Typography>}
+              <ContentCopyRounded sx={{ fontSize: 16 }} />
+            </IconButton>
+          </Tooltip>
         </Box>
-        <Box sx={{ position: "relative", display: "inline-flex" }}>
-          <CircularProgress variant="determinate" value={100} size={48} thickness={4} sx={{ color: "action.hover" }} />
-          <CircularProgress variant="determinate" value={pct} size={48} thickness={4} sx={{ position: "absolute", left: 0, color: expiring ? "warning.main" : ACCENT, "& .MuiCircularProgress-circle": { transition: "stroke-dashoffset .5s linear" } }} />
-          <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-            <Typography variant="caption" sx={{ fontFamily: FONT_MONO, fontWeight: 600 }}>{remaining}</Typography>
-          </Box>
+        {state?.error && (
+          <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.5 }}>
+            {state.error}
+          </Typography>
+        )}
+      </Box>
+
+      <Box sx={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
+        <CircularProgress
+          variant="determinate"
+          value={100}
+          size={38}
+          thickness={3}
+          sx={{ color: "divider" }}
+        />
+        <CircularProgress
+          variant="determinate"
+          value={pct}
+          size={38}
+          thickness={3}
+          sx={{
+            position: "absolute",
+            left: 0,
+            color: expiring ? "warning.main" : "primary.main",
+            "& .MuiCircularProgress-circle": { transition: "stroke-dashoffset .5s linear" },
+          }}
+        />
+        <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+          <Typography
+            variant="caption"
+            sx={{
+              fontFamily: FONT_MONO,
+              fontVariantNumeric: "tabular-nums",
+              fontSize: "0.6875rem",
+              fontWeight: 500,
+              color: expiring ? "warning.main" : "text.secondary",
+            }}
+          >
+            {remaining}
+          </Typography>
         </Box>
-      </CardContent>
-    </Card>
+      </Box>
+    </Box>
   );
 }
 
@@ -79,9 +162,8 @@ export default function TotpViewer() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("original");
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState("");
-  const [toastOpen, setToastOpen] = useState(false);
-  const setToast = (m) => { setToastMsg(m); setToastOpen(true); };
+  const [toast, setToastState] = useState({ open: false, msg: "" });
+  const setToast = (msg) => setToastState({ open: true, msg });
   const nextId = useRef(1);
   const seen = useRef(new Set());
 
@@ -135,14 +217,14 @@ export default function TotpViewer() {
     }
     const added = addAccounts(loaded);
     if (problems.length) setMessage({ type: "error", text: problems.join(" | ") });
-    else if (added) setMessage({ type: "success", text: `Loaded ${added} new 2FA account(s).` });
+    else if (added) setMessage({ type: "success", text: `Loaded ${added} account(s).` });
     else if (loaded.length) setMessage({ type: "info", text: "All accounts in the selected file(s) are already loaded." });
-    else setMessage({ type: "warning", text: "No 2FA codes found in these files. Make sure they are Bitwarden Authenticator exports." });
+    else setMessage({ type: "warning", text: "No TOTP entries found. Verify the file is a Bitwarden Authenticator export." });
   };
 
   const loadDemo = () => {
     const added = addAccounts(parseExportFile("demo.json", DEMO_VAULT));
-    setMessage({ type: "info", text: added ? "Loaded demo vault (fake accounts, not real secrets)." : "Demo vault already loaded." });
+    setMessage({ type: "info", text: added ? "Loaded sample vault with fictional accounts." : "Sample vault already loaded." });
   };
 
   const wipe = () => {
@@ -152,7 +234,7 @@ export default function TotpViewer() {
     clearKeyCache();
     setQuery("");
     setConfirmOpen(false);
-    setMessage({ type: "success", text: "Cleared all secrets from memory." });
+    setMessage({ type: "success", text: "Vault cleared from memory." });
   };
 
   const visible = useMemo(() => {
@@ -170,71 +252,130 @@ export default function TotpViewer() {
   };
 
   return (
-    <ToolLayout toolId="totp" note="Secrets are never stored or transmitted">
-      <Alert icon={<LockRounded />} severity="success" variant="outlined" sx={{ mb: 3 }} data-testid="totp-privacy-banner">
-        100% in-memory and client-side. Files are read in your browser, never uploaded, and wiped when you close the tab or clear secrets. Treat your export like a password.
-      </Alert>
-
+    <ToolLayout
+      toolId="totp"
+      maxWidth="lg"
+      actions={
+        <Box
+          data-testid="totp-privacy-banner"
+          sx={{ display: "inline-flex", alignItems: "center", gap: 0.25 }}
+        >
+          <Typography variant="caption" color="text.secondary" sx={{ fontFamily: FONT_MONO }}>
+            In-memory only
+          </Typography>
+          <InfoTooltip
+            label="Security details"
+            text="Files are read strictly in browser memory, never uploaded or persisted, and wiped when you close this tab or clear the vault. Handle unencrypted exports like passwords."
+          />
+        </Box>
+      }
+    >
       <Dropzone
         testId="totp-file-dropzone"
         accept=".json,.csv,application/json,text/csv"
-        accent={ACCENT}
-        title="Drop your Bitwarden Authenticator export here"
-        hint="Unencrypted .json or .csv export (Android). Or click to choose files."
+        title="Drop Bitwarden JSON or CSV export"
+        hint="Unencrypted export format"
         onFiles={onFiles}
       >
-        <Button variant="outlined" startIcon={<ScienceRounded />} onClick={loadDemo} data-testid="totp-load-demo-button">Load demo vault</Button>
+        <Button size="small" variant="outlined" onClick={loadDemo} data-testid="totp-load-demo-button">
+          Load sample vault
+        </Button>
       </Dropzone>
 
-      {message && <Alert severity={message.type} sx={{ mt: 2 }} onClose={() => setMessage(null)} data-testid="totp-message">{message.text}</Alert>}
+      {message && (
+        <Alert severity={message.type} sx={{ mt: 2 }} onClose={() => setMessage(null)} data-testid="totp-message">
+          {message.text}
+        </Alert>
+      )}
 
       {accounts.length > 0 && (
-        <Box sx={{ mt: 4 }}>
+        <Box sx={{ mt: 5 }}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2, alignItems: { sm: "center" } }}>
             <TextField
               size="small"
-              placeholder="Search name, issuer or account"
+              label="Search accounts"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               sx={{ flex: 1 }}
-              slotProps={{
-                htmlInput: { "data-testid": "totp-search-input" },
-                input: { startAdornment: <InputAdornment position="start"><SearchRounded fontSize="small" /></InputAdornment> },
-              }}
+              slotProps={{ htmlInput: { "data-testid": "totp-search-input" } }}
             />
-            <FormControl size="small" sx={{ minWidth: 170 }}>
-              <InputLabel id="totp-sort-label">Sort</InputLabel>
-              <Select labelId="totp-sort-label" label="Sort" value={sort} onChange={(e) => setSort(e.target.value)} data-testid="totp-sort-select">
+            <FormControl size="small" sx={{ minWidth: 168 }}>
+              <InputLabel id="totp-sort-label">Sort by</InputLabel>
+              <Select
+                labelId="totp-sort-label"
+                label="Sort by"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                data-testid="totp-sort-select"
+              >
                 <MenuItem value="original">Original order</MenuItem>
-                <MenuItem value="name">Name A-Z</MenuItem>
-                <MenuItem value="account">Account A-Z</MenuItem>
+                <MenuItem value="name">Name A–Z</MenuItem>
+                <MenuItem value="account">Account A–Z</MenuItem>
                 <MenuItem value="expiry">Expiring soonest</MenuItem>
               </Select>
             </FormControl>
-            <Typography variant="body2" color="text.secondary" data-testid="totp-count" sx={{ fontFamily: FONT_MONO }}>
-              {visible.length === accounts.length ? accounts.length : `${visible.length} / ${accounts.length}`} accounts
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              data-testid="totp-count"
+              sx={{ fontFamily: FONT_MONO, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}
+            >
+              {visible.length === accounts.length ? `${accounts.length} loaded` : `${visible.length} / ${accounts.length}`}
             </Typography>
-            <Button color="error" variant="outlined" startIcon={<DeleteSweepRounded />} onClick={() => setConfirmOpen(true)} data-testid="totp-clear-vault-button">
-              Clear secrets
+            <Button
+              size="small"
+              color="error"
+              variant="outlined"
+              onClick={() => setConfirmOpen(true)}
+              data-testid="totp-clear-vault-button"
+            >
+              Clear vault
             </Button>
           </Stack>
 
-          <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" } }} data-testid="totp-cards">
-            {visible.map((acc, i) => <CodeCard key={acc.id} account={acc} state={states[acc.id]} onCopy={onCopy} index={i} />)}
+          <Box
+            sx={{
+              borderTop: 1,
+              borderColor: "divider",
+              display: "grid",
+              columnGap: 4,
+              gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" },
+            }}
+            data-testid="totp-cards"
+          >
+            {visible.map((acc, i) => (
+              <CodeRow key={acc.id} account={acc} state={states[acc.id]} onCopy={onCopy} index={i} />
+            ))}
           </Box>
-          {visible.length === 0 && <Typography color="text.secondary" sx={{ mt: 3 }}>No accounts match your search.</Typography>}
+          {visible.length === 0 && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
+              No accounts match your search.
+            </Typography>
+          )}
         </Box>
       )}
 
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} data-testid="totp-confirm-dialog">
-        <DialogTitle>Clear all secrets?</DialogTitle>
-        <DialogContent><DialogContentText>This removes every loaded account from memory. You will need to load the export file again.</DialogContentText></DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
-          <Button color="error" variant="contained" onClick={wipe} data-testid="totp-confirm-clear-button">Clear</Button>
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} data-testid="totp-confirm-dialog" maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ fontSize: "1rem", fontWeight: 600 }}>Clear vault from memory?</DialogTitle>
+        <DialogContent>
+          <DialogContentText variant="body2">
+            This removes every loaded account. You will need to re-import the export file to view codes again.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button size="small" onClick={() => setConfirmOpen(false)}>Cancel</Button>
+          <Button size="small" color="error" variant="contained" onClick={wipe} data-testid="totp-confirm-clear-button">
+            Clear vault
+          </Button>
         </DialogActions>
       </Dialog>
-      <Snackbar open={toastOpen} autoHideDuration={1800} onClose={() => setToastOpen(false)} message={toastMsg} />
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={1800}
+        onClose={() => setToastState((prev) => ({ ...prev, open: false }))}
+        message={toast.msg}
+      />
     </ToolLayout>
   );
 }
