@@ -4,7 +4,6 @@ import { Box, Container, Typography } from "@mui/material";
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import { Seo } from "../components/Seo";
 import { TOOLS } from "../toolIcons";
-import { FONT_MONO } from "../theme";
 
 export default function Launcher() {
   return (
@@ -81,14 +80,6 @@ export default function Launcher() {
           </Box>
         ))}
       </Box>
-
-      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 3 }}>
-        Only{" "}
-        <Box component="span" sx={{ fontFamily: FONT_MONO }}>
-          rel=&quot;me&quot; Checker
-        </Box>{" "}
-        fetches pages server-side. All other tools process files locally in your browser.
-      </Typography>
     </Container>
   );
 }
