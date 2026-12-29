@@ -3,6 +3,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Container, Typography } from "@mui/material";
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import { Seo } from "../components/Seo";
+import { HeaderActions } from "../components/AppShell";
 import { TOOLS } from "../toolIcons";
 
 export default function Launcher() {
@@ -10,7 +11,16 @@ export default function Launcher() {
     <Container maxWidth="md" sx={{ pt: { xs: 5, md: 8 }, pb: 4, px: { xs: 2, sm: 3 } }}>
       <Seo path="/" title="" />
 
-      <Box sx={{ mb: 5 }}>
+      <Box
+        sx={{
+          mb: 5,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 2,
+        }}
+      >
         <Typography
           variant="h1"
           data-testid="hero-title"
@@ -18,6 +28,9 @@ export default function Launcher() {
         >
           Tools
         </Typography>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, ml: "auto" }}>
+          <HeaderActions />
+        </Box>
       </Box>
 
       <Box
