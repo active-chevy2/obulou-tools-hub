@@ -1,18 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, LinearProgress, Snackbar,
-  Stack, Switch, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography,
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  IconButton,
+  LinearProgress,
+  Snackbar,
+  Stack,
+  Switch,
+  Tab,
+  Tabs,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
 } from "@mui/material";
-import SettingsRounded from "@mui/icons-material/SettingsRounded";
-import DownloadRounded from "@mui/icons-material/DownloadRounded";
-import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
-import ShareRounded from "@mui/icons-material/ShareRounded";
-import ContentPasteRounded from "@mui/icons-material/ContentPasteRounded";
-import PhotoCameraRounded from "@mui/icons-material/PhotoCameraRounded";
-import ImageRounded from "@mui/icons-material/ImageRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
-import ScienceRounded from "@mui/icons-material/ScienceRounded";
-import FolderZipRounded from "@mui/icons-material/FolderZipRounded";
 import { ToolLayout } from "../components/ToolLayout";
 import { Dropzone } from "../components/Dropzone";
 import { downloadBlob } from "../lib/clipboard";
@@ -21,8 +29,8 @@ import { buildQrSvg, canvasToBlob, renderItem } from "../lib/qrRender";
 import { buildSamplePayload, formatBaseName, parseBankName, parseMerchantName, validatePayload } from "../lib/duitnow";
 import { buildZipBlob, dedupeEntries } from "../lib/zip";
 import { translate } from "./mutaqr-i18n";
+import { FONT_MONO } from "../theme";
 
-const ACCENT = "#fbbf24";
 const MAX_BATCH = 10;
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
 const MAX_DIM = 2048;
@@ -47,7 +55,10 @@ function sanitize(input) {
   if (!["white", "transparent"].includes(o.bg)) o.bg = DEFAULTS.bg;
   if (!["1:1", "3:4"].includes(o.ratio)) o.ratio = DEFAULTS.ratio;
   o.showBank = o.showBank !== false;
-  if (o.layout === "plain") { o.ratio = "1:1"; o.bg = "white"; }
+  if (o.layout === "plain") {
+    o.ratio = "1:1";
+    o.bg = "white";
+  }
   return o;
 }
 
@@ -85,25 +96,39 @@ const stamp = () => {
   return `${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
 };
 
-const fileNameFor = (item, index, ext = "png") => `${formatBaseName(item.merchant)}_${stamp()}${index ? `_${index}` : ""}.${ext}`;
+const fileNameFor = (item, index, ext = "png") =>
+  `${formatBaseName(item.merchant)}_${stamp()}${index ? `_${index}` : ""}.${ext}`;
 
 function QrCanvas({ item, settings, testId, onError }) {
   const ref = useRef(null);
   useEffect(() => {
     try {
       const canvas = renderItem(item.payload, item, settings);
-      canvas.style.cssText = "width:100%;height:auto;display:block;border-radius:8px";
+      canvas.style.cssText = "width:100%;height:auto;display:block;border-radius:6px";
       if (ref.current) ref.current.replaceChildren(canvas);
     } catch (_) {
       onError && onError();
     }
   }, [item, settings, onError]);
+
   const checker = settings.bg === "transparent" && settings.layout === "duitnow";
   return (
     <Box
       ref={ref}
       data-testid={testId}
-      sx={{ width: "100%", borderRadius: 1, ...(checker && { backgroundImage: "linear-gradient(45deg,#8883 25%,transparent 25%,transparent 75%,#8883 75%),linear-gradient(45deg,#8883 25%,transparent 25%,transparent 75%,#8883 75%)", backgroundSize: "20px 20px", backgroundPosition: "0 0,10px 10px" }) }}
+      sx={{
+        width: "100%",
+        borderRadius: 1,
+        border: 1,
+        borderColor: "divider",
+        overflow: "hidden",
+        ...(checker && {
+          backgroundImage:
+            "linear-gradient(45deg,#8882 25%,transparent 25%,transparent 75%,#8882 75%),linear-gradient(45deg,#8882 25%,transparent 25%,transparent 75%,#8882 75%)",
+          backgroundSize: "16px 16px",
+          backgroundPosition: "0 0,8px 8px",
+        }),
+      }}
     />
   );
 }
@@ -114,12 +139,12 @@ export default function MutaQr() {
   const [items, setItems] = useState([]);
   const [settings, setSettings] = useState(loadSettings);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState("");
-  const [toastOpen, setToastOpen] = useState(false);
-  const setToast = useCallback((m) => { setToastMsg(m); setToastOpen(true); }, []);
+  const [toast, setToastState] = useState({ open: false, msg: "" });
+  const setToast = useCallback((msg) => setToastState({ open: true, msg }), []);
   const [tick, setTick] = useState(0);
   const processing = useRef(false);
   const successes = useRef(0);
+  const fileInputRef = useRef(null);
   const cameraRef = useRef(null);
   const resultsRef = useRef(null);
   const t = useCallback((key, params) => translate(locale, key, params), [locale]);
@@ -161,7 +186,15 @@ export default function MutaQr() {
     const check = validatePayload(payload);
     if (!check.valid) return fail(check.reason);
     successes.current += 1;
-    return patch({ status: "done", progress: 100, error: "", payload, merchant: parseMerchantName(payload), bank: parseBankName(payload), thumb: makeThumb(canvas) });
+    return patch({
+      status: "done",
+      progress: 100,
+      error: "",
+      payload,
+      merchant: parseMerchantName(payload),
+      bank: parseBankName(payload),
+      thumb: makeThumb(canvas),
+    });
   }, []);
 
   useEffect(() => {
@@ -171,7 +204,7 @@ export default function MutaQr() {
       if (successes.current > 0) {
         setToast(t("toastDecodedOk", { n: successes.current }));
         successes.current = 0;
-        setTimeout(() => resultsRef.current && resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       }
       return;
     }
@@ -185,28 +218,48 @@ export default function MutaQr() {
       });
   }, [items, tick, decodeItem, t, setToast]);
 
-  const addFiles = useCallback((files) => {
-    setItems((prev) => {
-      const room = MAX_BATCH - prev.length;
-      if (room <= 0) { setToast(t("toastBatch")); return prev; }
-      const accepted = [];
-      for (const file of files) {
-        if (!(IMAGE_TYPE.test(file.type || "") || IMAGE_EXT.test(file.name || ""))) { setToast(t("toastUnsupported")); continue; }
-        if (file.size > MAX_FILE_BYTES) { setToast(t("toastTooLarge")); continue; }
-        accepted.push(file);
-      }
-      if (accepted.length > room) setToast(t("toastBatch"));
-      const batch = accepted.slice(0, room).map((file) => ({
-        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`,
-        file, name: file.name || "image", status: "pending", progress: 0, error: "", payload: null, merchant: null, bank: null, thumb: null,
-      }));
-      return [...prev, ...batch];
-    });
-  }, [t, setToast]);
+  const addFiles = useCallback(
+    (files) => {
+      setItems((prev) => {
+        const room = MAX_BATCH - prev.length;
+        if (room <= 0) {
+          setToast(t("toastBatch"));
+          return prev;
+        }
+        const accepted = [];
+        for (const file of files) {
+          if (!(IMAGE_TYPE.test(file.type || "") || IMAGE_EXT.test(file.name || ""))) {
+            setToast(t("toastUnsupported"));
+            continue;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            setToast(t("toastTooLarge"));
+            continue;
+          }
+          accepted.push(file);
+        }
+        if (accepted.length > room) setToast(t("toastBatch"));
+        const batch = accepted.slice(0, room).map((file) => ({
+          id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`,
+          file,
+          name: file.name || "image",
+          status: "pending",
+          progress: 0,
+          error: "",
+          payload: null,
+          merchant: null,
+          bank: null,
+          thumb: null,
+        }));
+        return [...prev, ...batch];
+      });
+    },
+    [t, setToast]
+  );
 
   useEffect(() => {
     const onPaste = (e) => {
-      const files = Array.from((e.clipboardData && e.clipboardData.files) || []);
+      const files = Array.from(e.clipboardData?.files || []);
       if (files.length) addFiles(files);
     };
     window.addEventListener("paste", onPaste);
@@ -228,14 +281,22 @@ export default function MutaQr() {
   };
 
   const loadSample = async () => {
-    const info = { merchant: parseMerchantName(buildSamplePayload()), bank: parseBankName(buildSamplePayload()) };
-    const blob = await canvasToBlob(renderItem(buildSamplePayload(), info, { ...DEFAULTS, layout: "plain" }));
+    const sample = buildSamplePayload();
+    const info = { merchant: parseMerchantName(sample), bank: parseBankName(sample) };
+    const blob = await canvasToBlob(renderItem(sample, info, { ...DEFAULTS, layout: "plain" }));
     addFiles([new File([blob], "sample-duitnow-qr.png", { type: "image/png" })]);
   };
 
   const done = useMemo(() => items.filter((i) => i.status === "done"), [items]);
   const single = done.length === 1 ? done[0] : null;
-  const statusText = (item) => (item.status === "pending" ? t("statusPending") : item.status === "decoding" ? t("statusDecoding") : item.status === "done" ? item.merchant || t("statusDone") : t(item.error || "errNoQr"));
+  const statusText = (item) =>
+    item.status === "pending"
+      ? t("statusPending")
+      : item.status === "decoding"
+        ? t("statusDecoding")
+        : item.status === "done"
+          ? item.merchant || t("statusDone")
+          : t(item.error || "errNoQr");
   const renderError = useCallback(() => setToast(translate(locale, "errRender")), [locale, setToast]);
 
   const pngBlob = (item) => canvasToBlob(renderItem(item.payload, item, settings));
@@ -243,7 +304,9 @@ export default function MutaQr() {
     try {
       downloadBlob(await pngBlob(item), fileNameFor(item, index));
       setToast(t("toastDownloaded"));
-    } catch (_) { setToast(t("errRender")); }
+    } catch (_) {
+      setToast(t("errRender"));
+    }
   };
   const onDownloadSvg = (item) => {
     downloadBlob(new Blob([buildQrSvg(item.payload, settings.style)], { type: "image/svg+xml" }), fileNameFor(item, 0, "svg"));
@@ -252,20 +315,38 @@ export default function MutaQr() {
   const onDownloadZip = async () => {
     try {
       const entries = [];
-      for (let i = 0; i < done.length; i++) entries.push({ filename: fileNameFor(done[i], i + 1), ext: "png", bytes: new Uint8Array(await (await pngBlob(done[i])).arrayBuffer()) });
+      for (let i = 0; i < done.length; i++) {
+        entries.push({
+          filename: fileNameFor(done[i], i + 1),
+          ext: "png",
+          bytes: new Uint8Array(await (await pngBlob(done[i])).arrayBuffer()),
+        });
+      }
       downloadBlob(buildZipBlob(dedupeEntries(entries)), `mutaqr_${stamp()}.zip`);
       setToast(t("toastZip", { n: done.length }));
-    } catch (_) { setToast(t("errRender")); }
+    } catch (_) {
+      setToast(t("errRender"));
+    }
   };
   const canCopy = Boolean(navigator.clipboard && window.ClipboardItem && navigator.clipboard.write);
   const onCopy = async () => {
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": await pngBlob(single) })]);
       setToast(t("toastCopied"));
-    } catch (_) { setToast(t("toastCopyFail")); }
+    } catch (_) {
+      setToast(t("toastCopyFail"));
+    }
   };
   const canShare = (() => {
-    try { return typeof navigator.share === "function" && navigator.canShare && navigator.canShare({ files: [new File(["x"], "p.png", { type: "image/png" })] }); } catch (_) { return false; }
+    try {
+      return (
+        typeof navigator.share === "function" &&
+        navigator.canShare &&
+        navigator.canShare({ files: [new File(["x"], "p.png", { type: "image/png" })] })
+      );
+    } catch (_) {
+      return false;
+    }
   })();
   const onShare = async () => {
     try {
@@ -276,103 +357,240 @@ export default function MutaQr() {
     }
   };
 
-  const group = (label, value, onChange, options, testId) => (
+  const optionGroup = (label, value, onChange, options, testId) => (
     <Box>
-      <Typography variant="overline" color="text.secondary">{label}</Typography>
-      <ToggleButtonGroup exclusive size="small" value={value} onChange={(_, v) => v && onChange(v)} fullWidth data-testid={testId} sx={{ mt: 0.5 }}>
-        {options.map(([v, l]) => <ToggleButton key={v} value={v}>{l}</ToggleButton>)}
+      <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.75 }}>
+        {label}
+      </Typography>
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={value}
+        onChange={(_, v) => v && onChange(v)}
+        fullWidth
+        data-testid={testId}
+      >
+        {options.map(([v, l]) => (
+          <ToggleButton key={v} value={v}>{l}</ToggleButton>
+        ))}
       </ToggleButtonGroup>
     </Box>
   );
 
   return (
-    <ToolLayout toolId="mutaqr" note="Images never leave your device">
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2, gap: 1, flexWrap: "wrap" }}>
-        <ToggleButtonGroup exclusive size="small" value={locale} onChange={changeLocale} data-testid="mutaqr-lang-switch">
-          <ToggleButton value="en" data-testid="mutaqr-lang-en">EN</ToggleButton>
-          <ToggleButton value="ms" data-testid="mutaqr-lang-my">BM</ToggleButton>
-        </ToggleButtonGroup>
-        <Button size="small" startIcon={<SettingsRounded />} onClick={() => setSettingsOpen(true)} data-testid="mutaqr-settings-button">{t("settings")}</Button>
-      </Box>
+    <ToolLayout
+      toolId="mutaqr"
+      maxWidth="lg"
+      description={t("heroDesc")}
+      note={t("heroNote")}
+      actions={
+        <>
+          <ToggleButtonGroup exclusive size="small" value={locale} onChange={changeLocale} data-testid="mutaqr-lang-switch">
+            <ToggleButton value="en" data-testid="mutaqr-lang-en">EN</ToggleButton>
+            <ToggleButton value="ms" data-testid="mutaqr-lang-my">BM</ToggleButton>
+          </ToggleButtonGroup>
+          <Button size="small" variant="outlined" onClick={() => setSettingsOpen(true)} data-testid="mutaqr-settings-button">
+            {t("settings")}
+          </Button>
+        </>
+      }
+    >
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2.5 }}>
+        <Tab value="upload" label={t("tabUpload")} data-testid="mutaqr-tab-upload" />
+        <Tab value="camera" label={t("tabCamera")} data-testid="mutaqr-tab-camera" />
+      </Tabs>
 
-      <Card sx={{ p: { xs: 1.5, md: 2.5 } }}>
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }} textColor="inherit" slotProps={{ indicator: { sx: { bgcolor: ACCENT } } }}>
-          <Tab value="upload" label={t("tabUpload")} icon={<ImageRounded />} iconPosition="start" data-testid="mutaqr-tab-upload" />
-          <Tab value="camera" label={t("tabCamera")} icon={<PhotoCameraRounded />} iconPosition="start" data-testid="mutaqr-tab-camera" />
-        </Tabs>
-        {tab === "upload" ? (
-          <Dropzone testId="mutaqr-file-upload" accept="image/*,.heic,.heif" accent={ACCENT} title={t("dropTitle")} hint={t("dropHint")} onFiles={addFiles}>
-            <Button variant="contained" startIcon={<ImageRounded />} onClick={() => document.querySelector('[data-testid="mutaqr-file-upload-input"]').click()} data-testid="mutaqr-choose-button" sx={{ bgcolor: "#d97706", "&:hover": { bgcolor: "#b45309" } }}>{t("chooseBtn")}</Button>
-            <Button variant="outlined" startIcon={<ContentPasteRounded />} onClick={pasteFromClipboard} data-testid="mutaqr-paste-button">{t("pasteBtn")}</Button>
-            <Button variant="outlined" startIcon={<ScienceRounded />} onClick={loadSample} data-testid="mutaqr-demo-load-button">{t("sampleBtn")}</Button>
-          </Dropzone>
-        ) : (
-          <Box sx={{ p: { xs: 2, md: 4 }, border: "2px dashed", borderColor: "divider", borderRadius: "14px" }}>
-            <PhotoCameraRounded sx={{ fontSize: 36, color: ACCENT }} />
-            <Typography variant="h6">{t("cameraTitle")}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t("cameraHint")}</Typography>
-            <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { addFiles(Array.from(e.target.files || [])); e.target.value = ""; }} data-testid="mutaqr-camera-input" />
-            <Button variant="contained" startIcon={<PhotoCameraRounded />} onClick={() => cameraRef.current.click()} data-testid="mutaqr-camera-toggle" sx={{ bgcolor: "#d97706", "&:hover": { bgcolor: "#b45309" } }}>{t("cameraBtn")}</Button>
-          </Box>
-        )}
-      </Card>
+      {tab === "upload" ? (
+        <Dropzone
+          testId="mutaqr-file-upload"
+          accept="image/*,.heic,.heif"
+          title={t("dropTitle")}
+          hint={t("dropHint")}
+          onFiles={addFiles}
+          inputRef={fileInputRef}
+        >
+          <Button
+            size="small"
+            variant="contained"
+            onClick={() => fileInputRef.current?.click()}
+            data-testid="mutaqr-choose-button"
+          >
+            {t("chooseBtn")}
+          </Button>
+          <Tooltip title={t("pasteTip")} arrow>
+            <Button size="small" variant="outlined" onClick={pasteFromClipboard} data-testid="mutaqr-paste-button">
+              {t("pasteBtn")}
+            </Button>
+          </Tooltip>
+          <Button size="small" variant="outlined" onClick={loadSample} data-testid="mutaqr-demo-load-button">
+            {t("sampleBtn")}
+          </Button>
+        </Dropzone>
+      ) : (
+        <Box
+          sx={{
+            p: { xs: 2.5, md: 3.5 },
+            border: "1px dashed",
+            borderColor: "divider",
+            borderRadius: 1.5,
+            bgcolor: "background.paper",
+          }}
+        >
+          <Typography variant="subtitle1">{t("cameraTitle")}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+            {t("cameraHint")}
+          </Typography>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(e) => {
+              addFiles(Array.from(e.target.files || []));
+              e.target.value = "";
+            }}
+            data-testid="mutaqr-camera-input"
+          />
+          <Button
+            size="small"
+            variant="contained"
+            onClick={() => cameraRef.current?.click()}
+            data-testid="mutaqr-camera-toggle"
+          >
+            {t("cameraBtn")}
+          </Button>
+        </Box>
+      )}
 
       {items.length > 0 && (
-        <Card sx={{ mt: 3, p: 2 }} data-testid="mutaqr-queue-card">
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-            <Typography variant="subtitle2" data-testid="mutaqr-queue-count">{t("imagesCount", { n: items.length })}</Typography>
-            <Button size="small" color="error" onClick={() => setItems([])} data-testid="mutaqr-clear-all-button">{t("clearAll")}</Button>
+        <Box sx={{ mt: 4 }} data-testid="mutaqr-queue-card">
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", pb: 1, borderBottom: 1, borderColor: "divider" }}>
+            <Typography variant="caption" color="text.secondary" data-testid="mutaqr-queue-count" sx={{ fontFamily: FONT_MONO }}>
+              {t("imagesCount", { n: items.length })}
+            </Typography>
+            <Button size="small" color="error" onClick={() => setItems([])} data-testid="mutaqr-clear-all-button">
+              {t("clearAll")}
+            </Button>
           </Box>
-          <Stack spacing={1}>
-            {items.map((item) => (
-              <Box key={item.id} data-testid={`mutaqr-queue-item-${item.status}`} sx={{ display: "flex", alignItems: "center", gap: 1.5, p: 1, borderRadius: 1.5, bgcolor: "action.hover" }}>
-                <Box sx={{ width: 44, height: 44, borderRadius: 1, bgcolor: "background.paper", overflow: "hidden", flexShrink: 0 }}>
-                  {item.thumb && <img src={item.thumb} alt="" width="44" height="44" style={{ objectFit: "cover" }} />}
-                </Box>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{item.name}</Typography>
-                  <Typography variant="caption" color={item.status === "failed" ? "error" : "text.secondary"}>{statusText(item)}</Typography>
-                  {(item.status === "pending" || item.status === "decoding") && <LinearProgress variant="determinate" value={item.progress} sx={{ mt: 0.5 }} />}
-                </Box>
-                <IconButton size="small" aria-label={t("remove")} onClick={() => setItems((p) => p.filter((i) => i.id !== item.id))}><DeleteOutlineRounded fontSize="small" /></IconButton>
+          {items.map((item) => (
+            <Box
+              key={item.id}
+              data-testid={`mutaqr-queue-item-${item.status}`}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                py: 1.25,
+                borderBottom: 1,
+                borderColor: "divider",
+              }}
+            >
+              <Box sx={{ width: 40, height: 40, borderRadius: 1, bgcolor: "action.hover", overflow: "hidden", flexShrink: 0 }}>
+                {item.thumb && <img src={item.thumb} alt="" width="40" height="40" style={{ objectFit: "cover", display: "block" }} />}
               </Box>
-            ))}
-          </Stack>
-        </Card>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
+                  {item.name}
+                </Typography>
+                <Typography variant="caption" color={item.status === "failed" ? "error" : "text.secondary"}>
+                  {statusText(item)}
+                </Typography>
+                {(item.status === "pending" || item.status === "decoding") && (
+                  <LinearProgress variant="determinate" value={item.progress} sx={{ mt: 0.75 }} />
+                )}
+              </Box>
+              <IconButton
+                size="small"
+                aria-label={t("remove")}
+                onClick={() => setItems((p) => p.filter((i) => i.id !== item.id))}
+                sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
+              >
+                <DeleteOutlineRounded sx={{ fontSize: 18 }} />
+              </IconButton>
+            </Box>
+          ))}
+        </Box>
       )}
 
       {done.length > 0 && (
-        <Box ref={resultsRef} sx={{ mt: 4 }} data-testid="mutaqr-results">
-          <Typography variant="h5">{t("resultsTitle")}</Typography>
-          <Typography color="text.secondary" sx={{ mb: 2 }}>{t("resultsDesc")}</Typography>
+        <Box ref={resultsRef} sx={{ mt: 5 }} data-testid="mutaqr-results">
           <Alert severity="warning" sx={{ mb: 3 }}>
-            <b>{t("warnTitle")}</b>
-            <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}><li>{t("warn1")}</li><li>{t("warn2")}</li><li>{t("warn3")}</li></ul>
+            {t("warnLine")}
           </Alert>
+
           {single ? (
-            <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", md: "minmax(0,380px) 1fr" }, alignItems: "start" }}>
+            <Box sx={{ display: "grid", gap: 4, gridTemplateColumns: { xs: "1fr", md: "minmax(0,340px) 1fr" }, alignItems: "start" }}>
               <QrCanvas item={single} settings={settings} testId="mutaqr-single-preview" onError={renderError} />
-              <Stack spacing={1.5}>
-                {single.merchant && <Chip label={`${t("merchant")}: ${single.merchant}`} data-testid="mutaqr-merchant-chip" sx={{ alignSelf: "flex-start", height: "auto", "& .MuiChip-label": { whiteSpace: "normal", py: 0.5 } }} />}
-                {single.bank && <Chip variant="outlined" label={`${t("bank")}: ${single.bank}`} data-testid="mutaqr-bank-chip" sx={{ alignSelf: "flex-start", height: "auto", "& .MuiChip-label": { whiteSpace: "normal", py: 0.5 } }} />}
+              <Stack spacing={2.5}>
+                {(single.merchant || single.bank) && (
+                  <Box sx={{ borderTop: 1, borderColor: "divider" }}>
+                    {single.merchant && (
+                      <Box data-testid="mutaqr-merchant-chip" sx={{ py: 1.5, borderBottom: 1, borderColor: "divider" }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                          {t("merchant")}
+                        </Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 600, mt: 0.25 }}>
+                          {single.merchant}
+                        </Typography>
+                      </Box>
+                    )}
+                    {single.bank && (
+                      <Box data-testid="mutaqr-bank-chip" sx={{ py: 1.5, borderBottom: 1, borderColor: "divider" }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                          {t("bank")}
+                        </Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 500, mt: 0.25 }}>
+                          {single.bank}
+                        </Typography>
+                      </Box>
+                    )}
+                  </Box>
+                )}
+
                 <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
-                  <Button variant="contained" startIcon={<DownloadRounded />} onClick={() => onDownload(single, 0)} data-testid="mutaqr-download-png-button" sx={{ bgcolor: "#d97706", "&:hover": { bgcolor: "#b45309" } }}>{t("download")} PNG</Button>
-                  <Button variant="outlined" startIcon={<DownloadRounded />} onClick={() => onDownloadSvg(single)} data-testid="mutaqr-download-svg-button">{t("downloadSvg")}</Button>
-                  {canCopy && <Button variant="outlined" startIcon={<ContentCopyRounded />} onClick={onCopy} data-testid="mutaqr-copy-button">{t("copy")}</Button>}
-                  {canShare && <Button variant="outlined" startIcon={<ShareRounded />} onClick={onShare} data-testid="mutaqr-share-button">{t("share")}</Button>}
+                  <Button variant="contained" onClick={() => onDownload(single, 0)} data-testid="mutaqr-download-png-button">
+                    {t("downloadPng")}
+                  </Button>
+                  <Tooltip title={t("svgTip")} arrow>
+                    <Button variant="outlined" onClick={() => onDownloadSvg(single)} data-testid="mutaqr-download-svg-button">
+                      {t("downloadSvg")}
+                    </Button>
+                  </Tooltip>
+                  {canCopy && (
+                    <Button variant="outlined" onClick={onCopy} data-testid="mutaqr-copy-button">
+                      {t("copy")}
+                    </Button>
+                  )}
+                  {canShare && (
+                    <Button variant="outlined" onClick={onShare} data-testid="mutaqr-share-button">
+                      {t("share")}
+                    </Button>
+                  )}
                 </Stack>
               </Stack>
             </Box>
           ) : (
             <>
-              <Button variant="contained" startIcon={<FolderZipRounded />} onClick={onDownloadZip} data-testid="mutaqr-download-zip-button" sx={{ mb: 2, bgcolor: "#d97706", "&:hover": { bgcolor: "#b45309" } }}>{t("downloadAll")}</Button>
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "repeat(2,1fr)", md: "repeat(3,1fr)" } }} data-testid="mutaqr-grid">
+              <Button variant="contained" onClick={onDownloadZip} data-testid="mutaqr-download-zip-button" sx={{ mb: 3 }}>
+                {t("downloadAll")}
+              </Button>
+              <Box
+                sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", sm: "repeat(2,1fr)", md: "repeat(3,1fr)" } }}
+                data-testid="mutaqr-grid"
+              >
                 {done.map((item, i) => (
-                  <Card key={item.id} sx={{ p: 1.5 }}>
+                  <Box key={item.id}>
                     <QrCanvas item={item} settings={settings} onError={renderError} />
-                    <Typography variant="body2" noWrap sx={{ my: 1, fontWeight: 600 }}>{item.merchant || item.name}</Typography>
-                    <Button size="small" variant="outlined" startIcon={<DownloadRounded />} onClick={() => onDownload(item, i + 1)}>{t("download")}</Button>
-                  </Card>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1, mt: 1 }}>
+                      <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
+                        {item.merchant || item.name}
+                      </Typography>
+                      <Button size="small" variant="outlined" onClick={() => onDownload(item, i + 1)} sx={{ flexShrink: 0 }}>
+                        PNG
+                      </Button>
+                    </Box>
+                  </Box>
                 ))}
               </Box>
             </>
@@ -380,36 +598,73 @@ export default function MutaQr() {
         </Box>
       )}
 
-      <Card sx={{ mt: 5, p: 3 }}>
-        <Typography variant="h6" sx={{ mb: 1 }}>{t("howTitle")}</Typography>
-        <ol style={{ margin: 0, paddingLeft: 20 }}>
-          {["step1", "step2", "step3"].map((k) => <li key={k}><Typography variant="body2" color="text.secondary">{t(k)}</Typography></li>)}
-        </ol>
-        <Typography variant="subtitle2" sx={{ mt: 2 }}>{t("privacyTitle")}</Typography>
-        <Typography variant="body2" color="text.secondary">{t("privacy")}</Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 2 }}>
-          Based in part on Tukar QR by Sharul Estar (MIT). Not endorsed by its author.
-        </Typography>
-      </Card>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 6, pt: 2, borderTop: 1, borderColor: "divider" }}>
+        {t("credit")}
+      </Typography>
 
       <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)} fullWidth maxWidth="xs" data-testid="mutaqr-settings-dialog">
-        <DialogTitle>{t("settingsTitle")}</DialogTitle>
+        <DialogTitle sx={{ fontSize: "1rem", fontWeight: 600 }}>{t("settingsTitle")}</DialogTitle>
         <DialogContent>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            {group(t("optLayout"), settings.layout, (v) => updateSettings({ layout: v }), [["duitnow", t("layoutDuitnow")], ["plain", t("layoutPlain")]], "mutaqr-opt-layout")}
-            {group(t("optStyle"), settings.style, (v) => updateSettings({ style: v }), [["classic", t("styleClassic")], ["rounded", t("styleRounded")]], "mutaqr-opt-style")}
+          <Stack spacing={2.5} sx={{ pt: 1 }}>
+            {optionGroup(
+              t("optLayout"),
+              settings.layout,
+              (v) => updateSettings({ layout: v }),
+              [["duitnow", t("layoutDuitnow")], ["plain", t("layoutPlain")]],
+              "mutaqr-opt-layout"
+            )}
+            {optionGroup(
+              t("optStyle"),
+              settings.style,
+              (v) => updateSettings({ style: v }),
+              [["classic", t("styleClassic")], ["rounded", t("styleRounded")]],
+              "mutaqr-opt-style"
+            )}
             {settings.layout === "duitnow" && (
               <>
-                {group(t("optBg"), settings.bg, (v) => updateSettings({ bg: v }), [["white", t("bgWhite")], ["transparent", t("bgTransparent")]], "mutaqr-opt-bg")}
-                {group(t("optRatio"), settings.ratio, (v) => updateSettings({ ratio: v }), [["1:1", "1:1"], ["3:4", "3:4"]], "mutaqr-opt-ratio")}
-                <FormControlLabel control={<Switch checked={settings.showBank} onChange={(e) => updateSettings({ showBank: e.target.checked })} />} label={t("showBank")} data-testid="mutaqr-opt-showbank" />
+                {optionGroup(
+                  t("optBg"),
+                  settings.bg,
+                  (v) => updateSettings({ bg: v }),
+                  [["white", t("bgWhite")], ["transparent", t("bgTransparent")]],
+                  "mutaqr-opt-bg"
+                )}
+                {optionGroup(
+                  t("optRatio"),
+                  settings.ratio,
+                  (v) => updateSettings({ ratio: v }),
+                  [["1:1", "1:1"], ["3:4", "3:4"]],
+                  "mutaqr-opt-ratio"
+                )}
+                <FormControlLabel
+                  control={
+                    <Switch
+                      size="small"
+                      checked={settings.showBank}
+                      onChange={(e) => updateSettings({ showBank: e.target.checked })}
+                    />
+                  }
+                  label={<Typography variant="body2">{t("showBank")}</Typography>}
+                  data-testid="mutaqr-opt-showbank"
+                />
               </>
             )}
           </Stack>
         </DialogContent>
-        <DialogActions><Button onClick={() => setSettingsOpen(false)} data-testid="mutaqr-settings-done">{t("done")}</Button></DialogActions>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button size="small" onClick={() => setSettingsOpen(false)} data-testid="mutaqr-settings-done">
+            {t("done")}
+          </Button>
+        </DialogActions>
       </Dialog>
-      <Snackbar open={toastOpen} autoHideDuration={3000} onClose={() => setToastOpen(false)} message={toastMsg} data-testid="mutaqr-toast" />
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={3000}
+        onClose={() => setToastState((prev) => ({ ...prev, open: false }))}
+        message={toast.msg}
+        data-testid="mutaqr-toast"
+      />
     </ToolLayout>
   );
 }
