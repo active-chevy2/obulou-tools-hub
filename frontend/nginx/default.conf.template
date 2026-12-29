@@ -53,6 +53,10 @@ server {
         add_header Service-Worker-Allowed "/";
     }
 
+    location = /register-sw.js {
+        add_header Cache-Control "no-cache";
+    }
+
     location = /asset-manifest.json {
         add_header Cache-Control "no-cache, no-store, must-revalidate";
     }
