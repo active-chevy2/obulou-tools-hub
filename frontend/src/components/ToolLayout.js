@@ -1,23 +1,61 @@
 import React from "react";
-import { Box, Chip, Container, Typography, alpha } from "@mui/material";
-import { findTool, TOOLS } from "../toolIcons";
+import { Box, Container, Typography } from "@mui/material";
+import { TOOLS } from "../toolIcons";
+import { InfoTooltip } from "./InfoTooltip";
 
-export function ToolLayout({ toolId, children, maxWidth = "lg", note }) {
-  const tool = TOOLS.find((t) => t.id === toolId) || findTool("");
+export function ToolLayout({
+  toolId,
+  children,
+  maxWidth = "lg",
+  title,
+  description,
+  note,
+  noteTestId,
+  actions,
+}) {
+  const tool = TOOLS.find((t) => t.id === toolId) || TOOLS[0];
+  const heading = title ?? tool.title;
+  const subtext = description !== undefined ? description : tool.description;
+
   return (
-    <Container maxWidth={maxWidth} sx={{ pt: { xs: 3, md: 5 }, pb: 2 }} data-testid={`tool-page-${toolId}`}>
-      <Box className="no-print" sx={{ mb: 4, pl: 2.5, borderLeft: 4, borderColor: (t) => (t.palette.mode === "dark" ? tool.accentDark : tool.accent) }}>
-        <Typography variant="overline" sx={{ color: (t) => (t.palette.mode === "dark" ? tool.accentDark : tool.accent) }}>
-          {tool.badge}
-        </Typography>
-        <Typography variant="h3" component="h1" sx={{ fontSize: { xs: "1.8rem", md: "2.4rem" }, mb: 1 }}>
-          {tool.title}
-        </Typography>
-        <Typography color="text.secondary" sx={{ maxWidth: 720, fontSize: { xs: "0.9rem", md: "1rem" } }}>
-          {tool.description}
-        </Typography>
-        {note && (
-          <Chip size="small" label={note} sx={{ mt: 1.5, bgcolor: alpha(tool.accent, 0.12), border: `1px solid ${alpha(tool.accent, 0.4)}` }} />
+    <Container
+      maxWidth={maxWidth}
+      sx={{ pt: { xs: 4, md: 6 }, pb: 4, px: { xs: 2, sm: 3 } }}
+      data-testid={`tool-page-${toolId}`}
+    >
+      <Box
+        className="no-print"
+        sx={{
+          mb: 4,
+          display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { xs: "flex-start", sm: "flex-start" },
+          justifyContent: "space-between",
+          gap: 2,
+        }}
+      >
+        <Box sx={{ minWidth: 0, maxWidth: 640 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+            <Typography
+              variant="h2"
+              component="h1"
+              data-testid="tool-header-title"
+              sx={{ fontSize: { xs: "1.5rem", md: "1.75rem" } }}
+            >
+              {heading}
+            </Typography>
+            {note && <InfoTooltip text={note} label="Privacy and execution details" testId={noteTestId} />}
+          </Box>
+          {subtext && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+              {subtext}
+            </Typography>
+          )}
+        </Box>
+        {actions && (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, flexWrap: "wrap" }}>
+            {actions}
+          </Box>
         )}
       </Box>
       {children}
