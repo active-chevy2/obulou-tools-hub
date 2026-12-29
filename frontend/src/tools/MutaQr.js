@@ -104,7 +104,7 @@ function QrCanvas({ item, settings, testId, onError }) {
   useEffect(() => {
     try {
       const canvas = renderItem(item.payload, item, settings);
-      canvas.style.cssText = "width:100%;height:auto;display:block;border-radius:6px";
+      canvas.className = "qr-canvas";
       if (ref.current) ref.current.replaceChildren(canvas);
     } catch (_) {
       onError && onError();
@@ -118,15 +118,15 @@ function QrCanvas({ item, settings, testId, onError }) {
       data-testid={testId}
       sx={{
         width: "100%",
-        borderRadius: 1,
+        borderRadius: "0.375rem",
         border: 1,
         borderColor: "divider",
         overflow: "hidden",
         ...(checker && {
           backgroundImage:
             "linear-gradient(45deg,#8882 25%,transparent 25%,transparent 75%,#8882 75%),linear-gradient(45deg,#8882 25%,transparent 25%,transparent 75%,#8882 75%)",
-          backgroundSize: "16px 16px",
-          backgroundPosition: "0 0,8px 8px",
+          backgroundSize: "1rem 1rem",
+          backgroundPosition: "0 0,0.5rem 0.5rem",
         }),
       }}
     />
@@ -430,9 +430,9 @@ export default function MutaQr() {
         <Box
           sx={{
             p: { xs: 2.5, md: 3.5 },
-            border: "1px dashed",
+            border: "var(--hairline) dashed",
             borderColor: "divider",
-            borderRadius: 1.5,
+            borderRadius: "0.5625rem",
             bgcolor: "background.paper",
           }}
         >
@@ -486,8 +486,8 @@ export default function MutaQr() {
                 borderColor: "divider",
               }}
             >
-              <Box sx={{ width: 40, height: 40, borderRadius: 1, bgcolor: "action.hover", overflow: "hidden", flexShrink: 0 }}>
-                {item.thumb && <img src={item.thumb} alt="" width="40" height="40" style={{ objectFit: "cover", display: "block" }} />}
+              <Box sx={{ width: "2.5rem", height: "2.5rem", borderRadius: "0.375rem", bgcolor: "action.hover", overflow: "hidden", flexShrink: 0 }}>
+                {item.thumb && <Box component="img" src={item.thumb} alt="" sx={{ objectFit: "cover", display: "block", width: "100%", height: "100%" }} />}
               </Box>
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
@@ -506,7 +506,7 @@ export default function MutaQr() {
                 onClick={() => setItems((p) => p.filter((i) => i.id !== item.id))}
                 sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
               >
-                <DeleteOutlineRounded sx={{ fontSize: 18 }} />
+                <DeleteOutlineRounded sx={{ fontSize: "1.125rem" }} />
               </IconButton>
             </Box>
           ))}
@@ -520,7 +520,7 @@ export default function MutaQr() {
           </Alert>
 
           {single ? (
-            <Box sx={{ display: "grid", gap: 4, gridTemplateColumns: { xs: "1fr", md: "minmax(0,340px) 1fr" }, alignItems: "start" }}>
+            <Box sx={{ display: "grid", gap: 4, gridTemplateColumns: { xs: "1fr", md: "minmax(0,21.25rem) 1fr" }, alignItems: "start" }}>
               <QrCanvas item={single} settings={settings} testId="mutaqr-single-preview" onError={renderError} />
               <Stack spacing={2.5}>
                 {(single.merchant || single.bank) && (

@@ -52,7 +52,7 @@ function ThemeToggle() {
         aria-label={`Theme: ${MODE_LABEL[mode]}`}
         sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
       >
-        <Icon sx={{ fontSize: 19 }} />
+        <Icon sx={{ fontSize: "1.1875rem" }} />
       </IconButton>
     </Tooltip>
   );
@@ -77,7 +77,7 @@ function InstallButton() {
             aria-label="Install app"
             sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
           >
-            <InstallMobileRounded sx={{ fontSize: 19 }} />
+            <InstallMobileRounded sx={{ fontSize: "1.1875rem" }} />
           </IconButton>
         </Tooltip>
       ) : (
@@ -123,14 +123,14 @@ function ToolSwitcher() {
           aria-label="Switch tool"
           sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
         >
-          <AppsRounded sx={{ fontSize: 19 }} />
+          <AppsRounded sx={{ fontSize: "1.1875rem" }} />
         </IconButton>
       </Tooltip>
       <Menu
         anchorEl={anchor}
         open={Boolean(anchor)}
         onClose={() => setAnchor(null)}
-        slotProps={{ paper: { sx: { minWidth: 220, mt: 0.5 } } }}
+        slotProps={{ paper: { sx: { minWidth: "13.75rem", mt: 0.5 } } }}
       >
         <MenuItem
           component={RouterLink}
@@ -189,14 +189,14 @@ function Header() {
       sx={{ borderBottom: "none" }}
     >
       <Container maxWidth="lg" disableGutters>
-        <Toolbar sx={{ gap: 0.5, minHeight: { xs: 56, sm: 56 }, px: { xs: 2, sm: 3 } }}>
+        <Toolbar sx={{ gap: 0.5, minHeight: { xs: "3.5rem", sm: "3.5rem" }, px: { xs: 2, sm: 3 } }}>
           <Box sx={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>
             <Button
               component={RouterLink}
               to="/"
               size="small"
               color="inherit"
-              startIcon={<ArrowBackRounded sx={{ fontSize: 16 }} />}
+              startIcon={<ArrowBackRounded sx={{ fontSize: "1rem" }} />}
               data-testid="back-to-launcher-button"
               sx={{
                 ml: -1,

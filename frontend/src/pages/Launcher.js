@@ -57,11 +57,11 @@ export default function Launcher() {
               color: "inherit",
               transition: "background-color .15s ease",
               "&:hover .tool-row-title": { color: "primary.main" },
-              "&:hover .tool-row-arrow": { transform: "translateX(3px)", color: "text.primary" },
+              "&:hover .tool-row-arrow": { transform: "translateX(0.1875rem)", color: "text.primary" },
               "&:focus-visible": {
-                outline: "2px solid",
+                outline: "var(--focus-ring) solid",
                 outlineColor: "primary.main",
-                outlineOffset: -2,
+                outlineOffset: "calc(-1 * var(--focus-ring))",
               },
               "@media (prefers-reduced-motion: reduce)": {
                 transition: "none",
@@ -84,7 +84,7 @@ export default function Launcher() {
             <ArrowForwardRounded
               className="tool-row-arrow"
               sx={{
-                fontSize: 18,
+                fontSize: "1.125rem",
                 color: "text.secondary",
                 flexShrink: 0,
                 transition: "transform .15s ease, color .15s ease",

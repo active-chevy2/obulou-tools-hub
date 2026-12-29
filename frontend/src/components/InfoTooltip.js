@@ -16,7 +16,7 @@ export function InfoTooltip({ text, label = "More information", testId, size = "
           "&:hover": { color: "text.primary", bgcolor: "transparent" },
         }}
       >
-        <InfoOutlined sx={{ fontSize: 16 }} />
+        <InfoOutlined sx={{ fontSize: "1rem" }} />
       </IconButton>
     </Tooltip>
   );

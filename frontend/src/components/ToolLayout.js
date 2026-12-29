@@ -34,7 +34,7 @@ export function ToolLayout({
           gap: 2,
         }}
       >
-        <Box sx={{ minWidth: 0, maxWidth: 640 }}>
+        <Box sx={{ minWidth: 0, maxWidth: "40rem" }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
             <Typography
               variant="h2"

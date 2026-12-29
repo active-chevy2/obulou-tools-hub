@@ -47,11 +47,20 @@ function PrintDocument({ data, endpoint }) {
           bgcolor: "#ffffff",
           p: 0,
           fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          // Print uses points, so the printed report keeps its size at any screen scale.
+          "& h1": { m: 0, mb: "6pt", fontSize: "15pt" },
+          "& .print-meta": { fontSize: "8.25pt", mb: "12pt", fontFamily: "monospace" },
+          "& .print-section": { breakInside: "avoid-page", mb: "13.5pt" },
+          "& .print-section h2": { m: 0, mb: "4.5pt", fontSize: "9.75pt" },
+          "& table": { width: "100%", borderCollapse: "collapse", fontSize: "8.25pt" },
+          "& th": { textAlign: "left", borderBottom: "var(--hairline) solid #222", padding: "3pt 4.5pt" },
+          "& td": { padding: "2.25pt 4.5pt" },
+          "& .print-mono": { fontFamily: "monospace" },
         },
       }}
     >
-      <h1 style={{ margin: "0 0 8px", fontSize: 20 }}>API Models Directory</h1>
-      <div style={{ fontSize: 11, marginBottom: 16, fontFamily: "monospace" }}>
+      <h1>API Models Directory</h1>
+      <div className="print-meta">
         <div>Endpoint: {endpoint}</div>
         <div>Scope: {data.scopeLabel}</div>
         <div>Total models: {data.models.length}</div>
@@ -60,17 +69,17 @@ function PrintDocument({ data, endpoint }) {
       {data.groups
         .filter((g) => g.models.length)
         .map((g) => (
-          <section key={g.category} style={{ breakInside: "avoid-page", marginBottom: 18 }}>
+          <section key={g.category} className="print-section">
             {data.grouped && (
-              <h2 style={{ fontSize: 13, margin: "0 0 6px" }}>
+              <h2>
                 {g.category} ({g.models.length})
               </h2>
             )}
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}>
+            <table>
               <thead>
                 <tr>
                   {["#", "Model ID", ...(data.grouped ? [] : ["Category"]), "Owner", "Created"].map((h) => (
-                    <th key={h} style={{ textAlign: "left", borderBottom: "1px solid #222", padding: "4px 6px" }}>
+                    <th key={h}>
                       {h}
                     </th>
                   ))}
@@ -79,11 +88,11 @@ function PrintDocument({ data, endpoint }) {
               <tbody>
                 {g.models.map((m, i) => (
                   <tr key={m.id}>
-                    <td style={{ padding: "3px 6px" }}>{i + 1}</td>
-                    <td style={{ padding: "3px 6px", fontFamily: "monospace" }}>{m.id}</td>
-                    {!data.grouped && <td style={{ padding: "3px 6px" }}>{m.provider}</td>}
-                    <td style={{ padding: "3px 6px" }}>{m.owner}</td>
-                    <td style={{ padding: "3px 6px", fontFamily: "monospace" }}>{m.created}</td>
+                    <td>{i + 1}</td>
+                    <td className="print-mono">{m.id}</td>
+                    {!data.grouped && <td>{m.provider}</td>}
+                    <td>{m.owner}</td>
+                    <td className="print-mono">{m.created}</td>
                   </tr>
                 ))}
               </tbody>
@@ -289,7 +298,7 @@ export default function LlmInspector() {
                         aria-label={showKey ? "Hide API key" : "Show API key"}
                         data-testid="llm-toggle-key-button"
                       >
-                        {showKey ? <VisibilityOffRounded sx={{ fontSize: 18 }} /> : <VisibilityRounded sx={{ fontSize: 18 }} />}
+                        {showKey ? <VisibilityOffRounded sx={{ fontSize: "1.125rem" }} /> : <VisibilityRounded sx={{ fontSize: "1.125rem" }} />}
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -306,7 +315,7 @@ export default function LlmInspector() {
                 variant="outlined"
                 onClick={() => setBaseUrl(url)}
                 data-testid={`llm-preset-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                sx={{ minHeight: 28, px: 1.25, fontSize: "0.75rem", color: "text.secondary" }}
+                sx={{ minHeight: "1.75rem", px: 1.25, fontSize: "0.75rem", color: "text.secondary" }}
               >
                 {name}
               </Button>
@@ -340,7 +349,7 @@ export default function LlmInspector() {
 
       {errorText && (
         <Box
-          sx={{ mt: 2, p: 2, borderRadius: 1, border: 1, borderColor: "error.main", bgcolor: "background.paper" }}
+          sx={{ mt: 2, p: 2, borderRadius: "0.375rem", border: 1, borderColor: "error.main", bgcolor: "background.paper" }}
           className="no-print"
           data-testid="llm-error-panel"
         >
@@ -365,7 +374,7 @@ export default function LlmInspector() {
                 sx={{ flex: 1 }}
                 slotProps={{ htmlInput: { "data-testid": "llm-model-search-input" } }}
               />
-              <FormControl size="small" sx={{ minWidth: 170 }}>
+              <FormControl size="small" sx={{ minWidth: "10.625rem" }}>
                 <InputLabel id="llm-cat" shrink>Category</InputLabel>
                 <Select
                   labelId="llm-cat"
@@ -382,7 +391,7 @@ export default function LlmInspector() {
                   ))}
                 </Select>
               </FormControl>
-              <FormControl size="small" sx={{ minWidth: 150 }}>
+              <FormControl size="small" sx={{ minWidth: "9.375rem" }}>
                 <InputLabel id="llm-sort">Sort by</InputLabel>
                 <Select
                   labelId="llm-sort"
@@ -410,7 +419,7 @@ export default function LlmInspector() {
             <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: "wrap", alignItems: "center" }}>
               <CopyButton getText={() => filtered.map((m) => m.id).join("\n")} label="Copy IDs" data-testid="llm-copy-ids-button" />
               <CopyButton getText={() => JSON.stringify(filtered.map((m) => m.id), null, 2)} label="Copy JSON" data-testid="llm-copy-json-button" />
-              <FormControl size="small" sx={{ minWidth: 210 }}>
+              <FormControl size="small" sx={{ minWidth: "13.125rem" }}>
                 <InputLabel id="llm-scope">Export scope</InputLabel>
                 <Select
                   labelId="llm-scope"
@@ -449,7 +458,7 @@ export default function LlmInspector() {
             )}
           </Box>
 
-          <TableContainer sx={{ mt: 3, maxHeight: 520 }}>
+          <TableContainer sx={{ mt: 3, maxHeight: "32.5rem" }}>
             <Table size="small" stickyHeader data-testid="llm-models-table">
               <TableHead>
                 <TableRow>
@@ -457,7 +466,7 @@ export default function LlmInspector() {
                   <TableCell>Category</TableCell>
                   <TableCell>Owner</TableCell>
                   <TableCell>Created</TableCell>
-                  <TableCell align="right" sx={{ width: 96 }}>Action</TableCell>
+                  <TableCell align="right" sx={{ width: "6rem" }}>Action</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -488,7 +497,7 @@ export default function LlmInspector() {
               Completion tester
             </Typography>
             <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ alignItems: { md: "center" } }}>
-              <FormControl size="small" sx={{ minWidth: 260 }}>
+              <FormControl size="small" sx={{ minWidth: "16.25rem" }}>
                 <InputLabel id="llm-test-model">Model</InputLabel>
                 <Select
                   labelId="llm-test-model"
@@ -532,7 +541,7 @@ export default function LlmInspector() {
                   sx={{
                     m: 0,
                     p: 2,
-                    borderRadius: 1,
+                    borderRadius: "0.375rem",
                     bgcolor: "action.hover",
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",

@@ -47,8 +47,8 @@ export function Dropzone({
         cursor: "pointer",
         px: { xs: 2.5, md: 3.5 },
         py: { xs: 3, md: 3.5 },
-        borderRadius: 1.5,
-        border: "1px dashed",
+        borderRadius: "0.5625rem",
+        border: "var(--hairline) dashed",
         borderColor: over ? "primary.main" : "divider",
         bgcolor: over ? alpha(theme.palette.primary.main, 0.06) : "background.paper",
         transition: "border-color .15s ease, background-color .15s ease",
@@ -72,7 +72,7 @@ export function Dropzone({
         onChange={(e) => handle(e.target.files)}
       />
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-        <UploadFileRounded sx={{ fontSize: 18, color: over ? "primary.main" : "text.secondary" }} />
+        <UploadFileRounded sx={{ fontSize: "1.125rem", color: over ? "primary.main" : "text.secondary" }} />
         <Typography variant="subtitle1">{title}</Typography>
       </Box>
       {hint && (

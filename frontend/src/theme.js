@@ -1,5 +1,12 @@
 import { createTheme, alpha } from "@mui/material/styles";
 
+// Sizes are rem, so they all follow the root scale in index.css (--ui-scale).
+// Hairlines use --hairline (1px) so they stay crisp at any scale.
+const HAIRLINE = "var(--hairline)";
+const RADIUS_SM = "0.25rem"; // 4px at 100%
+const RADIUS_MD = "0.375rem"; // 6px at 100%
+const RADIUS_LG = "0.5rem"; // 8px at 100%
+
 export const FONT_HEAD = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 export const FONT_BODY = FONT_HEAD;
 export const FONT_MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -40,7 +47,7 @@ export const getTheme = (mode) => {
   const isDark = mode === "dark";
 
   return createTheme({
-    spacing: 8,
+    spacing: (factor) => `${factor * 0.5}rem`,
     palette: {
       mode,
       primary: { main: t.primary, dark: t.primaryDark, contrastText: t.contrast },
@@ -52,7 +59,7 @@ export const getTheme = (mode) => {
       error: { main: t.error },
       subtle: t.subtle,
     },
-    shape: { borderRadius: 6 },
+    shape: { borderRadius: RADIUS_MD },
     typography: {
       fontFamily: FONT_BODY,
       h1: {
@@ -108,7 +115,7 @@ export const getTheme = (mode) => {
           root: {
             backgroundColor: t.bg,
             backgroundImage: "none",
-            borderBottom: `1px solid ${t.border}`,
+            borderBottom: `${HAIRLINE} solid ${t.border}`,
             boxShadow: "none",
             color: t.text,
           },
@@ -126,7 +133,7 @@ export const getTheme = (mode) => {
       MuiMenu: {
         styleOverrides: {
           paper: {
-            border: `1px solid ${t.border}`,
+            border: `${HAIRLINE} solid ${t.border}`,
             boxShadow: "none",
             backgroundColor: t.paper,
           },
@@ -135,10 +142,11 @@ export const getTheme = (mode) => {
       MuiDialog: {
         styleOverrides: {
           paper: {
-            border: `1px solid ${t.border}`,
+            border: `${HAIRLINE} solid ${t.border}`,
             boxShadow: "none",
             backgroundColor: t.paper,
-            borderRadius: 8,
+            borderRadius: RADIUS_LG,
+            margin: "2rem", // MUI default is 32px
           },
         },
       },
@@ -146,15 +154,15 @@ export const getTheme = (mode) => {
         defaultProps: { disableElevation: true, disableRipple: false },
         styleOverrides: {
           root: {
-            borderRadius: 6,
-            paddingInline: 14,
-            minHeight: 36,
+            borderRadius: RADIUS_MD,
+            paddingInline: "0.875rem",
+            minHeight: "2.25rem",
             boxShadow: "none",
             transition: "background-color .15s ease, border-color .15s ease, color .15s ease",
           },
           sizeSmall: {
-            minHeight: 32,
-            paddingInline: 10,
+            minHeight: "2rem",
+            paddingInline: "0.625rem",
             fontSize: "0.8125rem",
           },
           outlined: {
@@ -178,14 +186,75 @@ export const getTheme = (mode) => {
       MuiIconButton: {
         styleOverrides: {
           root: {
-            borderRadius: 6,
+            borderRadius: RADIUS_MD,
+            padding: "0.5rem",
+          },
+          sizeSmall: { padding: "0.3125rem" },
+          sizeLarge: { padding: "0.75rem" },
+        },
+      },
+      MuiCheckbox: {
+        styleOverrides: {
+          root: { padding: "0.5625rem" }, // MUI default is 9px
+        },
+      },
+      MuiInputLabel: {
+        styleOverrides: {
+          // MUI moves floating labels with px offsets. These are the same offsets in rem.
+          root: {
+            "&.MuiInputLabel-outlined:not(.MuiInputLabel-shrink)": {
+              transform: "translate(0.875rem, 1rem) scale(1)",
+              maxWidth: "calc(100% - 1.5rem)",
+            },
+            "&.MuiInputLabel-outlined.MuiInputLabel-sizeSmall:not(.MuiInputLabel-shrink)": {
+              transform: "translate(0.875rem, 0.5625rem) scale(1)",
+            },
+            "&.MuiInputLabel-outlined.MuiInputLabel-shrink": {
+              transform: "translate(0.875rem, -0.5625rem) scale(0.75)",
+              maxWidth: "calc(133% - 2rem)",
+            },
+            "&.MuiInputLabel-formControl:not(.MuiInputLabel-outlined):not(.MuiInputLabel-shrink)": {
+              transform: "translate(0, 1.25rem) scale(1)",
+            },
+            "&.MuiInputLabel-formControl.MuiInputLabel-sizeSmall:not(.MuiInputLabel-outlined):not(.MuiInputLabel-shrink)": {
+              transform: "translate(0, 1.0625rem) scale(1)",
+            },
+            "&.MuiInputLabel-shrink:not(.MuiInputLabel-outlined)": {
+              transform: "translate(0, -0.09375rem) scale(0.75)",
+            },
+          },
+        },
+      },
+      MuiListSubheader: {
+        styleOverrides: {
+          root: { lineHeight: "3rem" }, // MUI default is 48px
+        },
+      },
+      MuiCircularProgress: {
+        defaultProps: { size: "2.5rem" }, // MUI default is 40px
+      },
+      MuiDialogTitle: {
+        styleOverrides: {
+          root: { padding: "1rem 1.5rem" }, // MUI default is 16px 24px
+        },
+      },
+      MuiDialogContent: {
+        styleOverrides: {
+          root: { padding: "1.25rem 1.5rem" }, // MUI default is 20px 24px
+        },
+      },
+      MuiDialogActions: {
+        styleOverrides: {
+          root: {
+            padding: "0.5rem", // MUI default is 8px
+            "& > :not(style) + :not(style)": { marginLeft: "0.5rem" },
           },
         },
       },
       MuiToggleButtonGroup: {
         styleOverrides: {
           root: {
-            borderRadius: 6,
+            borderRadius: RADIUS_MD,
           },
         },
       },
@@ -195,7 +264,7 @@ export const getTheme = (mode) => {
             textTransform: "none",
             fontWeight: 500,
             fontSize: "0.8125rem",
-            padding: "5px 12px",
+            padding: "0.3125rem 0.75rem",
             borderColor: t.border,
             color: t.textSecondary,
             "&.Mui-selected": {
@@ -213,7 +282,9 @@ export const getTheme = (mode) => {
         styleOverrides: {
           root: {
             backgroundColor: t.paper,
-            borderRadius: 6,
+            borderRadius: RADIUS_MD,
+            "& .MuiOutlinedInput-input": { padding: "1.03125rem 0.875rem" }, // 16.5px 14px
+            "&.MuiInputBase-sizeSmall .MuiOutlinedInput-input": { padding: "0.53125rem 0.875rem" }, // 8.5px 14px
             "& .MuiOutlinedInput-notchedOutline": {
               borderColor: t.border,
             },
@@ -231,8 +302,8 @@ export const getTheme = (mode) => {
         styleOverrides: {
           root: {
             borderBottomColor: t.border,
-            paddingBlock: 10,
-            paddingInline: 12,
+            paddingBlock: "0.625rem",
+            paddingInline: "0.75rem",
             fontSize: "0.8125rem",
           },
           head: {
@@ -240,18 +311,18 @@ export const getTheme = (mode) => {
             color: t.textSecondary,
             fontWeight: 600,
             fontSize: "0.75rem",
-            borderBottom: `1px solid ${t.border}`,
+            borderBottom: `${HAIRLINE} solid ${t.border}`,
           },
         },
       },
       MuiTabs: {
         styleOverrides: {
           root: {
-            minHeight: 40,
-            borderBottom: `1px solid ${t.border}`,
+            minHeight: "2.5rem",
+            borderBottom: `${HAIRLINE} solid ${t.border}`,
           },
           indicator: {
-            height: 2,
+            height: "0.125rem",
             backgroundColor: t.primary,
           },
         },
@@ -262,8 +333,9 @@ export const getTheme = (mode) => {
             textTransform: "none",
             fontWeight: 500,
             fontSize: "0.875rem",
-            minHeight: 40,
-            paddingInline: 14,
+            minHeight: "2.5rem",
+            paddingInline: "0.875rem",
+            paddingBlock: "0.75rem",
             minWidth: 0,
             color: t.textSecondary,
             "&.Mui-selected": {
@@ -278,42 +350,47 @@ export const getTheme = (mode) => {
             fontFamily: FONT_MONO,
             fontSize: "0.6875rem",
             fontWeight: 500,
-            borderRadius: 4,
-            height: 22,
+            borderRadius: RADIUS_SM,
+            height: "1.375rem",
           },
+          label: { paddingInline: "0.75rem" },
         },
       },
       MuiAlert: {
         styleOverrides: {
           root: {
-            borderRadius: 6,
+            borderRadius: RADIUS_MD,
             boxShadow: "none",
             fontSize: "0.8125rem",
-            paddingBlock: 8,
+            paddingBlock: "0.5rem",
+            paddingInline: "1rem",
             alignItems: "center",
           },
+          icon: { padding: "0.4375rem 0", marginRight: "0.75rem" },
+          message: { padding: "0.5rem 0" },
+          action: { padding: "0.25rem 0 0 1rem", marginRight: "-0.5rem" },
           standardInfo: {
             backgroundColor: t.subtle,
             color: t.text,
-            border: `1px solid ${t.border}`,
+            border: `${HAIRLINE} solid ${t.border}`,
             "& .MuiAlert-icon": { color: t.textSecondary },
           },
           standardSuccess: {
             backgroundColor: alpha(t.success, isDark ? 0.12 : 0.08),
             color: t.text,
-            border: `1px solid ${alpha(t.success, 0.35)}`,
+            border: `${HAIRLINE} solid ${alpha(t.success, 0.35)}`,
             "& .MuiAlert-icon": { color: t.success },
           },
           standardWarning: {
             backgroundColor: alpha(t.warning, isDark ? 0.12 : 0.08),
             color: t.text,
-            border: `1px solid ${alpha(t.warning, 0.35)}`,
+            border: `${HAIRLINE} solid ${alpha(t.warning, 0.35)}`,
             "& .MuiAlert-icon": { color: t.warning },
           },
           standardError: {
             backgroundColor: alpha(t.error, isDark ? 0.12 : 0.08),
             color: t.text,
-            border: `1px solid ${alpha(t.error, 0.35)}`,
+            border: `${HAIRLINE} solid ${alpha(t.error, 0.35)}`,
             "& .MuiAlert-icon": { color: t.error },
           },
         },
@@ -325,9 +402,9 @@ export const getTheme = (mode) => {
             lineHeight: 1.45,
             backgroundColor: isDark ? "#f4f4f5" : "#18181b",
             color: isDark ? "#09090b" : "#fafafa",
-            borderRadius: 6,
-            padding: "6px 10px",
-            maxWidth: 280,
+            borderRadius: RADIUS_MD,
+            padding: "0.375rem 0.625rem",
+            maxWidth: "17.5rem",
           },
           arrow: {
             color: isDark ? "#f4f4f5" : "#18181b",
@@ -340,7 +417,7 @@ export const getTheme = (mode) => {
             backgroundColor: isDark ? "#f4f4f5" : "#18181b",
             color: isDark ? "#09090b" : "#fafafa",
             fontSize: "0.8125rem",
-            borderRadius: 6,
+            borderRadius: RADIUS_MD,
             boxShadow: "none",
           },
         },
@@ -348,7 +425,7 @@ export const getTheme = (mode) => {
       MuiLinearProgress: {
         styleOverrides: {
           root: {
-            height: 2,
+            height: "0.125rem",
             borderRadius: 0,
             backgroundColor: t.border,
           },
