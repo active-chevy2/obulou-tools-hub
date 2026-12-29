@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 
-const PINK = "#ec4899";
+const PINK = "#E5005B";
 const QUIET_ZONE = 2;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const NATIONAL_BAR_TEXT = "MALAYSIA NATIONAL QR";
