@@ -22,7 +22,7 @@ export function CopyButton({ text, label = "Copy", getText, size = "small", vari
       size={size}
       variant={variant}
       color={state === "copied" ? "success" : state === "failed" ? "error" : "inherit"}
-      startIcon={state === "copied" ? <CheckRounded sx={{ fontSize: 15 }} /> : <ContentCopyRounded sx={{ fontSize: 15 }} />}
+      startIcon={state === "copied" ? <CheckRounded sx={{ fontSize: "0.9375rem" }} /> : <ContentCopyRounded sx={{ fontSize: "0.9375rem" }} />}
       onClick={onClick}
       {...rest}
     >

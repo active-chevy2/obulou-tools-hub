@@ -88,10 +88,10 @@ function CodeRow({ account, state, onCopy, index }) {
               lineHeight: 1.2,
               color: expiring ? "warning.main" : "text.primary",
               "&:focus-visible": {
-                outline: "2px solid",
+                outline: "var(--focus-ring) solid",
                 outlineColor: "primary.main",
-                outlineOffset: 2,
-                borderRadius: 0.5,
+                outlineOffset: "var(--focus-ring)",
+                borderRadius: "0.1875rem",
               },
             }}
           >
@@ -105,7 +105,7 @@ function CodeRow({ account, state, onCopy, index }) {
               aria-label="Copy code"
               sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}
             >
-              <ContentCopyRounded sx={{ fontSize: 16 }} />
+              <ContentCopyRounded sx={{ fontSize: "1rem" }} />
             </IconButton>
           </Tooltip>
         </Box>
@@ -120,14 +120,14 @@ function CodeRow({ account, state, onCopy, index }) {
         <CircularProgress
           variant="determinate"
           value={100}
-          size={38}
+          size="2.375rem"
           thickness={3}
           sx={{ color: "divider" }}
         />
         <CircularProgress
           variant="determinate"
           value={pct}
-          size={38}
+          size="2.375rem"
           thickness={3}
           sx={{
             position: "absolute",
@@ -299,7 +299,7 @@ export default function TotpViewer() {
               sx={{ flex: 1 }}
               slotProps={{ htmlInput: { "data-testid": "totp-search-input" } }}
             />
-            <FormControl size="small" sx={{ minWidth: 168 }}>
+            <FormControl size="small" sx={{ minWidth: "10.5rem" }}>
               <InputLabel id="totp-sort-label">Sort by</InputLabel>
               <Select
                 labelId="totp-sort-label"

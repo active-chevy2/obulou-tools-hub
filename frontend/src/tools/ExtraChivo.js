@@ -260,7 +260,7 @@ export default function ExtraChivo() {
                   label={<Typography variant="body2">Skip &lt; 1 KB ({tinyTotal})</Typography>}
                   data-testid="extrachivo-skip-tiny"
                 />
-                <FormControl size="small" sx={{ minWidth: 160 }}>
+                <FormControl size="small" sx={{ minWidth: "10rem" }}>
                   <InputLabel id="ec-sort">Sort by</InputLabel>
                   <Select
                     labelId="ec-sort"
@@ -361,16 +361,16 @@ export default function ExtraChivo() {
                   <Box
                     sx={{
                       position: "relative",
-                      height: 164,
-                      borderRadius: 1,
+                      height: "10.25rem",
+                      borderRadius: "0.375rem",
                       border: 1,
                       borderColor: img.selected ? "primary.main" : "divider",
                       overflow: "hidden",
                       bgcolor: "action.hover",
                       backgroundImage:
                         "linear-gradient(45deg,#8882 25%,transparent 25%,transparent 75%,#8882 75%),linear-gradient(45deg,#8882 25%,transparent 25%,transparent 75%,#8882 75%)",
-                      backgroundSize: "14px 14px",
-                      backgroundPosition: "0 0,7px 7px",
+                      backgroundSize: "0.875rem 0.875rem",
+                      backgroundPosition: "0 0,0.4375rem 0.4375rem",
                     }}
                   >
                     <Box
@@ -392,7 +392,7 @@ export default function ExtraChivo() {
                       size="small"
                       checked={img.selected}
                       onChange={(e) => patchImage(img.id, { selected: e.target.checked })}
-                      sx={{ position: "absolute", top: 4, left: 4, bgcolor: "background.paper", borderRadius: 0.75, p: 0.25 }}
+                      sx={{ position: "absolute", top: "0.25rem", left: "0.25rem", bgcolor: "background.paper", borderRadius: "0.28125rem", p: 0.25 }}
                       slotProps={{ input: { "aria-label": `Select ${img.filename}` } }}
                       data-testid={`extrachivo-select-${idx}`}
                     />
@@ -401,12 +401,12 @@ export default function ExtraChivo() {
                   <TextField
                     size="small"
                     value={img.filename}
+                    sx={{ "& input": { fontSize: "0.78125rem", fontFamily: FONT_MONO } }}
                     onChange={(e) => patchImage(img.id, { filename: e.target.value })}
                     slotProps={{
                       htmlInput: {
                         "aria-label": "File name",
                         "data-testid": `extrachivo-rename-${idx}`,
-                        style: { fontSize: 12.5, fontFamily: FONT_MONO },
                       },
                     }}
                   />
@@ -462,7 +462,7 @@ export default function ExtraChivo() {
                   aria-label="Close preview"
                   data-testid="extrachivo-lightbox-close"
                 >
-                  <CloseRounded sx={{ fontSize: 19 }} />
+                  <CloseRounded sx={{ fontSize: "1.1875rem" }} />
                 </IconButton>
               </Tooltip>
             </DialogTitle>

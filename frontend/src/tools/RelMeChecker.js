@@ -55,7 +55,7 @@ function MatchRow({ item, index }) {
               }}
             >
               {item.resolvedUrl}
-              <OpenInNewRounded sx={{ fontSize: 13, flexShrink: 0 }} />
+              <OpenInNewRounded sx={{ fontSize: "0.8125rem", flexShrink: 0 }} />
             </Link>
           ) : (
             <Typography sx={{ fontFamily: FONT_MONO, fontSize: "0.8125rem", wordBreak: "break-all" }}>
@@ -229,30 +229,29 @@ export default function RelMeChecker() {
             tabIndex={-1}
             autoComplete="off"
             aria-hidden="true"
-            style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+            className="honeypot"
             data-testid="rel-me-honeypot"
           />
           <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", flexWrap: "wrap" }}>
             <Box
               sx={{
-                borderRadius: 1,
+                borderRadius: "0.375rem",
                 overflow: "hidden",
                 border: 1,
                 borderColor: "divider",
-                height: 40,
-                width: 156,
+                height: "2.5rem",
+                width: "9.75rem",
                 bgcolor: "#f8fafc",
                 display: "grid",
                 placeItems: "center",
               }}
             >
               {captcha && (
-                <img
+                <Box
+                  component="img"
                   src={captcha.image}
                   alt="Anti-bot arithmetic challenge"
-                  width={156}
-                  height={40}
-                  style={{ display: "block", filter: "grayscale(1) contrast(1.15)" }}
+                  sx={{ display: "block", width: "100%", height: "100%", filter: "grayscale(1) contrast(1.15)" }}
                   data-testid="rel-me-captcha-image"
                 />
               )}
@@ -266,7 +265,7 @@ export default function RelMeChecker() {
                   data-testid="rel-me-refresh-captcha-button"
                   aria-label="New challenge"
                 >
-                  <RefreshRounded sx={{ fontSize: 19 }} />
+                  <RefreshRounded sx={{ fontSize: "1.1875rem" }} />
                 </IconButton>
               </span>
             </Tooltip>
@@ -276,7 +275,7 @@ export default function RelMeChecker() {
               onChange={(e) => setAnswer(e.target.value)}
               size="small"
               autoComplete="off"
-              sx={{ width: 132 }}
+              sx={{ width: "8.25rem" }}
               slotProps={{ htmlInput: { inputMode: "numeric", "data-testid": "rel-me-captcha-input" } }}
             />
           </Box>
@@ -344,7 +343,7 @@ export default function RelMeChecker() {
             sx={{
               px: 1.25,
               py: 0.75,
-              borderRadius: 1,
+              borderRadius: "0.375rem",
               bgcolor: "action.hover",
               fontSize: "0.75rem",
               wordBreak: "break-all",

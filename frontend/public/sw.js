@@ -1,6 +1,6 @@
 // IMPORTANT: Bump CACHE_VERSION on every release/deploy (e.g. "obulou-v4" -> "obulou-v5")
 // so visitors install the new service worker, refresh precached core files, and delete old caches.
-const CACHE_VERSION = "obulou-v4";
+const CACHE_VERSION = "obulou-v5";
 const CACHE_NAME = CACHE_VERSION;
 
 const CORE_ASSETS = [
@@ -35,6 +35,8 @@ const OFFLINE_HTML = `<!doctype html>
     <meta name="color-scheme" content="light dark" />
     <title>Offline | Tools</title>
     <style>
+      /* Keep in step with --ui-scale in src/index.css. */
+      html { font-size: 125%; }
       body {
         margin: 0;
         min-height: 100vh;
@@ -43,7 +45,7 @@ const OFFLINE_HTML = `<!doctype html>
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         background: #fafafa;
         color: #09090b;
-        padding: 24px;
+        padding: 1.5rem;
         box-sizing: border-box;
       }
       @media (prefers-color-scheme: dark) {
@@ -51,13 +53,13 @@ const OFFLINE_HTML = `<!doctype html>
         p { color: #a1a1aa; }
         button { background: #f4f4f5; color: #09090b; }
       }
-      main { max-width: 420px; text-align: center; }
-      h1 { font-size: 1.5rem; margin: 0 0 8px; }
-      p { color: #52525b; margin: 0 0 20px; line-height: 1.5; }
+      main { max-width: 26.25rem; text-align: center; }
+      h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+      p { color: #52525b; margin: 0 0 1.25rem; line-height: 1.5; }
       button {
         border: 0;
-        border-radius: 6px;
-        padding: 10px 18px;
+        border-radius: 0.375rem;
+        padding: 0.625rem 1.125rem;
         font-size: 0.9rem;
         font-weight: 500;
         cursor: pointer;
