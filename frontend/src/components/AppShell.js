@@ -28,7 +28,6 @@ import InstallMobileRounded from "@mui/icons-material/InstallMobileRounded";
 import { TOOLS, findTool } from "../toolIcons";
 import { useColorMode } from "../ColorModeContext";
 import { usePwaInstall } from "../usePwaInstall";
-import { FONT_MONO } from "../theme";
 
 const MODE_ICON = {
   system: BrightnessAutoRounded,
@@ -199,15 +198,8 @@ function Header() {
                   fontWeight: 600,
                   fontSize: "0.9375rem",
                   letterSpacing: "-0.02em",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 1,
                 }}
               >
-                <Box
-                  aria-hidden="true"
-                  sx={{ width: 8, height: 8, borderRadius: "2px", bgcolor: "primary.main" }}
-                />
                 Obulou Apps
               </Link>
             )}
@@ -221,37 +213,6 @@ function Header() {
   );
 }
 
-function Footer() {
-  return (
-    <Box
-      component="footer"
-      className="no-print"
-      data-testid="app-footer"
-      sx={{ mt: 8, borderTop: 1, borderColor: "divider" }}
-    >
-      <Container
-        maxWidth="lg"
-        sx={{
-          py: 3,
-          px: { xs: 2, sm: 3 },
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 2,
-          flexWrap: "wrap",
-        }}
-      >
-        <Typography variant="caption" color="text.secondary" sx={{ fontFamily: FONT_MONO }}>
-          apps.obulou.com
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-          No accounts · No telemetry
-        </Typography>
-      </Container>
-    </Box>
-  );
-}
-
 export default function AppShell() {
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -259,7 +220,6 @@ export default function AppShell() {
       <Box component="main" sx={{ flex: 1 }}>
         <Outlet />
       </Box>
-      <Footer />
     </Box>
   );
 }
