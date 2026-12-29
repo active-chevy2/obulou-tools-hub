@@ -27,7 +27,7 @@ const setMeta = (html, attr, key, value) =>
   );
 
 for (const tool of tools) {
-  const title = `${tool.title} | Obulou Apps`;
+  const title = `${tool.title} | Tools`;
   const url = `${site}${tool.route}`;
   let html = baseHtml.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   html = setMeta(html, "name", "description", tool.ogDescription);
