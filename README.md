@@ -1,4 +1,4 @@
-# Obulou Tools Hub
+# Tools by Obulou
 
 [![Deploy with OpenShip](https://openship.io/deploy.svg)](https://openship.io/deploy?repo=b3duZXIvcmVwbw)
 
