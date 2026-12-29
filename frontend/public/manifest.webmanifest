@@ -1,6 +1,6 @@
 {
-  "name": "Obulou Apps",
-  "short_name": "Obulou",
+  "name": "Tools",
+  "short_name": "Tools",
   "description": "Browser utilities: rel=me Checker, Offline TOTP Viewer, MutaQR, LLM Model Inspector, and ExtraChivo.",
   "id": "/",
   "start_url": "/",
