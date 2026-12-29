@@ -2,6 +2,10 @@ const DUITNOW_AID = "A0000006150001";
 const MAX_PAYLOAD_LENGTH = 5000;
 const PRINTABLE_ASCII = /^[\x20-\x7E]*$/;
 
+// PayNet's DuitNow QR spec (v1.5) sets the Payload Format Indicator (ID "00") to "02".
+// Plain EMVCo codes use "01". Both are accepted. The AID and CRC checks still apply.
+const ACCEPTED_PAYLOAD_FORMATS = ["02", "01"];
+
 // PayNet DuitNow acquirer IDs (tag 26, sub-tag 01) -> bank / e-wallet names.
 // Table and checks adapted from Tukar QR by Sharul Estar (MIT). See NOTICE.md.
 const ACQUIRER_NAMES = {
@@ -90,6 +94,7 @@ export function parseTlv(data) {
   return map;
 }
 
+/** CRC-16/CCITT-FALSE, as used by EMVCo. */
 export function crc16(data) {
   let crc = 0xffff;
   for (let i = 0; i < data.length; i++) {
@@ -105,20 +110,24 @@ export function crc16(data) {
 function crcMatches(payload) {
   const index = payload.lastIndexOf("6304");
   if (index === -1 || index + 8 > payload.length) return false;
+  const stored = payload.slice(index + 4, index + 8).toUpperCase();
   const computed = crc16(payload.slice(0, index + 4)).toString(16).toUpperCase().padStart(4, "0");
-  return computed === payload.slice(index + 4, index + 8);
+  return computed === stored;
 }
 
 /** Returns { valid: true } or { valid: false, reason } where reason is an i18n key. */
 export function validatePayload(payload) {
   if (typeof payload !== "string" || !payload) return { valid: false, reason: "errInvalid" };
   if (payload.length > MAX_PAYLOAD_LENGTH || !PRINTABLE_ASCII.test(payload)) return { valid: false, reason: "errInvalid" };
-  const tlv = parseTlv(payload);
-  if (tlv.get("00") !== "01") return { valid: false, reason: "errNotDuitNow" };
-  if (tlv.get("58") !== "MY") return { valid: false, reason: "errNotDuitNow" };
-  const account = tlv.get("26");
+
+  const fields = parseTlv(payload);
+  if (!ACCEPTED_PAYLOAD_FORMATS.includes(fields.get("00"))) return { valid: false, reason: "errNotDuitNow" };
+  if (fields.get("58") !== "MY") return { valid: false, reason: "errNotDuitNow" };
+
+  const account = fields.get("26");
   if (!account) return { valid: false, reason: "errInvalid" };
   if (parseTlv(account).get("00") !== DUITNOW_AID) return { valid: false, reason: "errNotDuitNow" };
+
   if (!crcMatches(payload)) return { valid: false, reason: "errCorrupt" };
   return { valid: true };
 }
@@ -146,7 +155,7 @@ const tlv = (id, value) => `${id}${String(value.length).padStart(2, "0")}${value
 /** Builds a valid, fictional DuitNow payload for the in-app sample. */
 export function buildSamplePayload() {
   const body =
-    tlv("00", "01") +
+    tlv("00", "02") +
     tlv("01", "11") +
     tlv("26", tlv("00", DUITNOW_AID) + tlv("01", "564160") + tlv("02", "1234567890")) +
     tlv("52", "5411") +

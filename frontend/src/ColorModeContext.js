@@ -35,7 +35,7 @@ export function ColorModeProvider({ children }) {
     document.documentElement.classList.toggle("dark", resolved === "dark");
     document.documentElement.style.colorScheme = resolved;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme.palette.background.paper);
+    if (meta) meta.setAttribute("content", theme.palette.background.default);
   }, [resolved, theme]);
 
   const value = useMemo(() => ({ mode, resolved, cycle }), [mode, resolved, cycle]);
