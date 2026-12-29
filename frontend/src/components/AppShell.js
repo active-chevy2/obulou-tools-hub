@@ -11,7 +11,6 @@ import {
   DialogTitle,
   Divider,
   IconButton,
-  Link,
   Menu,
   MenuItem,
   Toolbar,
@@ -162,51 +161,53 @@ function ToolSwitcher() {
   );
 }
 
+// The three header actions. Used in the header bar on tool pages
+// and beside the "Tools" heading on the home page.
+export function HeaderActions() {
+  return (
+    <>
+      <InstallButton />
+      <ToolSwitcher />
+      <ThemeToggle />
+    </>
+  );
+}
+
 function Header() {
   const { pathname } = useLocation();
   const tool = findTool(pathname);
 
+  // Home page (the Tools launcher) has no header bar.
+  // Its actions are placed beside the "Tools" heading instead.
+  if (!tool) return null;
+
   return (
-    <AppBar position="sticky" className="no-print" data-testid="app-header">
+    <AppBar
+      position="sticky"
+      className="no-print"
+      data-testid="app-header"
+      sx={{ borderBottom: "none" }}
+    >
       <Container maxWidth="lg" disableGutters>
         <Toolbar sx={{ gap: 0.5, minHeight: { xs: 56, sm: 56 }, px: { xs: 2, sm: 3 } }}>
           <Box sx={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>
-            {tool ? (
-              <Button
-                component={RouterLink}
-                to="/"
-                size="small"
-                color="inherit"
-                startIcon={<ArrowBackRounded sx={{ fontSize: 16 }} />}
-                data-testid="back-to-launcher-button"
-                sx={{
-                  ml: -1,
-                  color: "text.secondary",
-                  "&:hover": { color: "text.primary", bgcolor: "transparent" },
-                }}
-              >
-                All tools
-              </Button>
-            ) : (
-              <Link
-                component={RouterLink}
-                to="/"
-                underline="none"
-                color="text.primary"
-                data-testid="brand-link"
-                sx={{
-                  fontWeight: 600,
-                  fontSize: "0.9375rem",
-                  letterSpacing: "-0.02em",
-                }}
-              >
-                Obulou Apps
-              </Link>
-            )}
+            <Button
+              component={RouterLink}
+              to="/"
+              size="small"
+              color="inherit"
+              startIcon={<ArrowBackRounded sx={{ fontSize: 16 }} />}
+              data-testid="back-to-launcher-button"
+              sx={{
+                ml: -1,
+                color: "text.secondary",
+                "&:hover": { color: "text.primary", bgcolor: "transparent" },
+              }}
+            >
+              All tools
+            </Button>
           </Box>
-          <InstallButton />
-          <ToolSwitcher />
-          <ThemeToggle />
+          <HeaderActions />
         </Toolbar>
       </Container>
     </AppBar>
