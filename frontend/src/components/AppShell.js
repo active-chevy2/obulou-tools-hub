@@ -11,7 +11,6 @@ import {
   DialogTitle,
   Divider,
   IconButton,
-  Link,
   Menu,
   MenuItem,
   Toolbar,
@@ -28,7 +27,6 @@ import InstallMobileRounded from "@mui/icons-material/InstallMobileRounded";
 import { TOOLS, findTool } from "../toolIcons";
 import { useColorMode } from "../ColorModeContext";
 import { usePwaInstall } from "../usePwaInstall";
-import { FONT_MONO } from "../theme";
 
 const MODE_ICON = {
   system: BrightnessAutoRounded,
@@ -163,92 +161,56 @@ function ToolSwitcher() {
   );
 }
 
+// The three header actions. Used in the header bar on tool pages
+// and beside the "Tools" heading on the home page.
+export function HeaderActions() {
+  return (
+    <>
+      <InstallButton />
+      <ToolSwitcher />
+      <ThemeToggle />
+    </>
+  );
+}
+
 function Header() {
   const { pathname } = useLocation();
   const tool = findTool(pathname);
 
+  // Home page (the Tools launcher) has no header bar.
+  // Its actions are placed beside the "Tools" heading instead.
+  if (!tool) return null;
+
   return (
-    <AppBar position="sticky" className="no-print" data-testid="app-header">
+    <AppBar
+      position="sticky"
+      className="no-print"
+      data-testid="app-header"
+      sx={{ borderBottom: "none" }}
+    >
       <Container maxWidth="lg" disableGutters>
         <Toolbar sx={{ gap: 0.5, minHeight: { xs: 56, sm: 56 }, px: { xs: 2, sm: 3 } }}>
           <Box sx={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>
-            {tool ? (
-              <Button
-                component={RouterLink}
-                to="/"
-                size="small"
-                color="inherit"
-                startIcon={<ArrowBackRounded sx={{ fontSize: 16 }} />}
-                data-testid="back-to-launcher-button"
-                sx={{
-                  ml: -1,
-                  color: "text.secondary",
-                  "&:hover": { color: "text.primary", bgcolor: "transparent" },
-                }}
-              >
-                All tools
-              </Button>
-            ) : (
-              <Link
-                component={RouterLink}
-                to="/"
-                underline="none"
-                color="text.primary"
-                data-testid="brand-link"
-                sx={{
-                  fontWeight: 600,
-                  fontSize: "0.9375rem",
-                  letterSpacing: "-0.02em",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 1,
-                }}
-              >
-                <Box
-                  aria-hidden="true"
-                  sx={{ width: 8, height: 8, borderRadius: "2px", bgcolor: "primary.main" }}
-                />
-                Obulou Apps
-              </Link>
-            )}
+            <Button
+              component={RouterLink}
+              to="/"
+              size="small"
+              color="inherit"
+              startIcon={<ArrowBackRounded sx={{ fontSize: 16 }} />}
+              data-testid="back-to-launcher-button"
+              sx={{
+                ml: -1,
+                color: "text.secondary",
+                "&:hover": { color: "text.primary", bgcolor: "transparent" },
+              }}
+            >
+              All tools
+            </Button>
           </Box>
-          <InstallButton />
-          <ToolSwitcher />
-          <ThemeToggle />
+          <HeaderActions />
         </Toolbar>
       </Container>
     </AppBar>
-  );
-}
-
-function Footer() {
-  return (
-    <Box
-      component="footer"
-      className="no-print"
-      data-testid="app-footer"
-      sx={{ mt: 8, borderTop: 1, borderColor: "divider" }}
-    >
-      <Container
-        maxWidth="lg"
-        sx={{
-          py: 3,
-          px: { xs: 2, sm: 3 },
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 2,
-          flexWrap: "wrap",
-        }}
-      >
-        <Typography variant="caption" color="text.secondary" sx={{ fontFamily: FONT_MONO }}>
-          apps.obulou.com
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-          No accounts · No telemetry
-        </Typography>
-      </Container>
-    </Box>
   );
 }
 
@@ -259,7 +221,6 @@ export default function AppShell() {
       <Box component="main" sx={{ flex: 1 }}>
         <Outlet />
       </Box>
-      <Footer />
     </Box>
   );
 }

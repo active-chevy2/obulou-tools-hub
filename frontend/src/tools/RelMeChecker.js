@@ -196,6 +196,19 @@ export default function RelMeChecker() {
       maxWidth="md"
       note="Pages are fetched server-side to avoid browser CORS restrictions."
     >
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        data-testid="rel-me-server-notice"
+        sx={{ display: "block", mb: 2.5 }}
+      >
+        This tool connects to our server for two things: the anti-bot check, and fetching the public website you enter so it can find{" "}
+        <Box component="span" sx={{ fontFamily: FONT_MONO }}>
+          rel=&quot;me&quot;
+        </Box>{" "}
+        links.
+      </Typography>
+
       <Box component="form" onSubmit={submit} data-testid="rel-me-form">
         <Stack spacing={2}>
           <TextField

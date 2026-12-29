@@ -1,71 +1,35 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Container, Typography } from "@mui/material";
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import { Seo } from "../components/Seo";
+import { HeaderActions } from "../components/AppShell";
 import { TOOLS } from "../toolIcons";
-import { FONT_MONO } from "../theme";
-
-function CapabilityDot({ ok, label, testId }) {
-  return (
-    <Box
-      data-testid={testId}
-      sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
-    >
-      <Box
-        aria-hidden="true"
-        sx={{
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
-          bgcolor: ok ? "success.main" : "text.disabled",
-          flexShrink: 0,
-        }}
-      />
-      <Typography variant="caption" color="text.secondary" sx={{ fontFamily: FONT_MONO }}>
-        {label}
-      </Typography>
-    </Box>
-  );
-}
 
 export default function Launcher() {
-  const [caps, setCaps] = useState({ crypto: false, sw: false, offline: false });
-
-  useEffect(() => {
-    const crypto = Boolean(window.crypto && window.crypto.subtle);
-    const sw = "serviceWorker" in navigator;
-    setCaps({ crypto, sw, offline: false });
-    if (sw) {
-      navigator.serviceWorker.getRegistration().then((reg) => {
-        setCaps((c) => ({ ...c, offline: Boolean(reg && reg.active) }));
-      });
-    }
-  }, []);
-
   return (
     <Container maxWidth="md" sx={{ pt: { xs: 5, md: 8 }, pb: 4, px: { xs: 2, sm: 3 } }}>
       <Seo path="/" title="" />
 
-      <Box sx={{ mb: 5 }}>
+      <Box
+        sx={{
+          mb: 5,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 2,
+        }}
+      >
         <Typography
           variant="h1"
           data-testid="hero-title"
-          sx={{ fontSize: { xs: "1.75rem", sm: "2.25rem" }, mb: 2 }}
+          sx={{ fontSize: { xs: "1.75rem", sm: "2.25rem" } }}
         >
           Tools
         </Typography>
-        <Box
-          data-testid="system-status-bar"
-          sx={{ display: "flex", flexWrap: "wrap", columnGap: 2.5, rowGap: 1 }}
-        >
-          <CapabilityDot ok={caps.crypto} label="Web Crypto" testId="status-crypto" />
-          <CapabilityDot ok={caps.sw} label="Service worker" testId="status-sw" />
-          <CapabilityDot
-            ok={caps.offline}
-            label={caps.offline ? "Offline ready" : "Offline pending"}
-            testId="status-offline"
-          />
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, ml: "auto" }}>
+          <HeaderActions />
         </Box>
       </Box>
 
@@ -129,14 +93,6 @@ export default function Launcher() {
           </Box>
         ))}
       </Box>
-
-      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 3 }}>
-        Only{" "}
-        <Box component="span" sx={{ fontFamily: FONT_MONO }}>
-          rel=&quot;me&quot; Checker
-        </Box>{" "}
-        fetches pages server-side. All other tools process files locally in your browser.
-      </Typography>
     </Container>
   );
 }

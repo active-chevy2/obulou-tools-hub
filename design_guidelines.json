@@ -5,7 +5,8 @@
   "design_archetype": "Swiss High-Contrast meets Functional Precision Tools",
   "theme_strategy": {
     "mode": "system_light_dark_toggle",
-    "default_mode": "dark",
+    "default_mode": "system",
+    "fallback_mode": "light",
     "storage_key": "obulou_theme_mode",
     "ui_framework": "Material UI (MUI v5/v6) with @mui/material, @mui/icons-material and Tailwind CSS companion",
     "principles": [
@@ -71,7 +72,13 @@
         "accent_border": "#7c3aed",
         "icon": "LinkRounded",
         "badge": "IndieWeb / Mastodon",
-        "tags": ["IndieWeb", "Mastodon", "Fediverse", "SEO", "Verification"]
+        "tags": [
+          "IndieWeb",
+          "Mastodon",
+          "Fediverse",
+          "SEO",
+          "Verification"
+        ]
       },
       "totp_viewer": {
         "id": "totp",
@@ -85,7 +92,13 @@
         "accent_border": "#059669",
         "icon": "ShieldRounded",
         "badge": "100% Client-Side Airgap",
-        "tags": ["2FA", "Bitwarden", "TOTP", "Privacy", "Offline"]
+        "tags": [
+          "2FA",
+          "Bitwarden",
+          "TOTP",
+          "Privacy",
+          "Offline"
+        ]
       },
       "mutaqr": {
         "id": "mutaqr",
@@ -99,7 +112,13 @@
         "accent_border": "#d97706",
         "icon": "QrCode2Rounded",
         "badge": "DuitNow / EMVCo / SVG",
-        "tags": ["DuitNow", "QR Code", "Vector SVG", "Bilingual EN/MY", "Scanner"]
+        "tags": [
+          "DuitNow",
+          "QR Code",
+          "Vector SVG",
+          "Bilingual EN/MY",
+          "Scanner"
+        ]
       },
       "llm_inspector": {
         "id": "llm-model-inspector",
@@ -113,7 +132,13 @@
         "accent_border": "#0891b2",
         "icon": "MemoryRounded",
         "badge": "API Latency & Export",
-        "tags": ["OpenAI", "Ollama", "vLLM", "Models", "Benchmarking"]
+        "tags": [
+          "OpenAI",
+          "Ollama",
+          "vLLM",
+          "Models",
+          "Benchmarking"
+        ]
       },
       "extrachivo": {
         "id": "extrachivo",
@@ -127,7 +152,13 @@
         "accent_border": "#db2777",
         "icon": "FolderZipRounded",
         "badge": "Batch ZIP & Lightbox",
-        "tags": ["MHTML", "Web Archive", "ZIP Export", "Image Ripper", "Extractor"]
+        "tags": [
+          "MHTML",
+          "Web Archive",
+          "ZIP Export",
+          "Image Ripper",
+          "Extractor"
+        ]
       }
     }
   },
@@ -174,13 +205,9 @@
     "app_shell": {
       "top_navigation_bar": {
         "height": "64px",
-        "desktop_view": "Brand logo 'Obulou Apps' with launcher pill, quick tool switch dropdown/tabs, PWA install button (when deferredPrompt exists or guide modal), theme toggle button (Light/Dark/System), and GitHub/About button",
-        "sub_page_view": "Prominent '← Back to Launcher' breadcrumb/button, tool title with icon, tool-specific status badge, and theme toggle",
+        "desktop_view": "Brand text 'Obulou Apps', quick tool switch menu, PWA install button (when the browser allows install, otherwise a guide dialog), and theme toggle (System / Light / Dark)",
+        "sub_page_view": "'← All tools' back button, tool title with icon, and theme toggle",
         "glassmorphism": "bg-background/85 backdrop-blur-md border-b border-border z-50 sticky top-0"
-      },
-      "footer": {
-        "content": "Obulou Apps (apps.obulou.com) • Zero telemetry, privacy-first client side utilities • Progressive Web App enabled",
-        "quick_links": ["rel=\"me\" Checker", "Offline TOTP", "MutaQR", "LLM Inspector", "ExtraChivo"]
       }
     },
     "app_launcher_home": {
@@ -199,8 +226,7 @@
           "Tool Title and descriptive 2-line summary",
           "Tag chips at the bottom",
           "Hover effect: subtle translate-y-1, border glow with tool accent color, arrow icon slide"
-        ],
-        "system_status_bar": "Compact pill metrics showing: Browser Crypto API available, Service Worker active, Local Storage persistence status"
+        ]
       }
     }
   },
@@ -322,21 +348,33 @@
       "short_name": "Obulou",
       "start_url": "/",
       "display": "standalone",
-      "background_color": "#0b0f17",
-      "theme_color": "#111827",
+      "background_color": "#fafafa",
+      "theme_color": "#fafafa",
       "orientation": "any",
       "icons": [
         {
           "src": "/pwa-192.png",
           "sizes": "192x192",
           "type": "image/png",
-          "purpose": "any maskable"
+          "purpose": "any"
         },
         {
           "src": "/pwa-512.png",
           "sizes": "512x512",
           "type": "image/png",
-          "purpose": "any maskable"
+          "purpose": "any"
+        },
+        {
+          "src": "/pwa-maskable-512.png",
+          "sizes": "512x512",
+          "type": "image/png",
+          "purpose": "maskable"
+        },
+        {
+          "src": "/favicon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml",
+          "purpose": "any"
         }
       ]
     },
@@ -359,7 +397,7 @@
   ],
   "instructions_to_main_agent": [
     "Install required dependencies: yarn add @mui/material @mui/icons-material @emotion/react @emotion/styled jszip qrcode react-qr-code. Use existing lucide-react or @mui/icons-material.",
-    "Configure Material UI ThemeProvider with light/dark theme switch and synchronize with HTML 'dark' class for Tailwind CSS compatibility.",
+    "Configure Material UI ThemeProvider with a system / light / dark theme switch. Default to system (follow the OS setting), fall back to light when the OS setting is unavailable, and synchronise with the HTML 'dark' class for Tailwind CSS compatibility.",
     "Keep files as .js / .jsx (Do NOT use TypeScript .tsx as requested in critical rules).",
     "Ensure every route has proper OpenGraph tags (title, description, image) updated via document.title and meta tags.",
     "Create a clean backend endpoint in /app/backend/server.py for rel='me' checker: POST or GET /api/check-rel-me?url=... with URL validation, fetching HTML with headers, parsing <a rel='me'> and <link rel='me'> tags, and returning structured JSON.",
